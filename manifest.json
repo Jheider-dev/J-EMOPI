@@ -1,0 +1,20 @@
+{
+  "name": "EMOPI · El mundo de las seis emociones",
+  "short_name": "EMOPI",
+  "description": "Aplicación educativa interactiva para niños y niñas de 5 años sobre las seis emociones básicas de Paul Ekman.",
+  "lang": "es-PE",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFF9EC",
+  "theme_color": "#FFF8E7",
+  "icons": [
+    {
+      "src": "./assets/images/ui/icon-emopi.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

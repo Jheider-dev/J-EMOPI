@@ -1,0 +1,11 @@
+{
+  "name": "emopi-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "EMOPI · Aplicación educativa interactiva mobile-first sobre las seis emociones básicas de Paul Ekman.",
+  "type": "module",
+  "scripts": {
+    "prepare:apk": "node ./scripts/prepare-apk.mjs",
+    "dev": "python -m http.server 8080"
+  }
+}

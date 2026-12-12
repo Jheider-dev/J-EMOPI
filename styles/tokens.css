@@ -1,0 +1,68 @@
+:root {
+  /* Paleta base cálida e infantil */
+  --bg-cream: #FFF9EC;
+  --bg-sky: #EBF7FF;
+  --surface-card: #FFFFFF;
+  --surface-soft: #F7F4EC;
+  --ink-primary: #2B2A4C;
+  --ink-secondary: #5B5B7E;
+  --ink-light: #FFFFFF;
+
+  /* 6 Zonas Emocionales (Paul Ekman) */
+  --emo-alegria: #FFD43B;
+  --emo-alegria-dark: #D99B00;
+  --emo-alegria-soft: #FFF6CC;
+
+  --emo-tristeza: #4DABF7;
+  --emo-tristeza-dark: #1971C2;
+  --emo-tristeza-soft: #E7F5FF;
+
+  --emo-sorpresa: #FF922B;
+  --emo-sorpresa-dark: #D9480F;
+  --emo-sorpresa-soft: #FFF0DB;
+
+  --emo-miedo: #9775FA;
+  --emo-miedo-dark: #5F3DC4;
+  --emo-miedo-soft: #F3F0FF;
+
+  --emo-asco: #51CF66;
+  --emo-asco-dark: #2B8A3E;
+  --emo-asco-soft: #EBFBEE;
+
+  --emo-ira: #FF6B6B;
+  --emo-ira-dark: #C92A2A;
+  --emo-ira-soft: #FFE3E3;
+
+  /* Estados de retroalimentación */
+  --state-success: #2F9E44;
+  --state-success-bg: #EBFBEE;
+  --state-retry: #E67700;
+  --state-retry-bg: #FFF4E6;
+
+  /* Tipografía */
+  --font-display: 'Fredoka', 'Nunito', system-ui, -apple-system, sans-serif;
+  --font-body: 'Nunito', system-ui, -apple-system, sans-serif;
+
+  /* Radios y sombras suaves táctiles */
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 26px;
+  --radius-pill: 999px;
+
+  --shadow-card: 0 8px 20px rgba(43, 42, 76, 0.09);
+  --shadow-button: 0 5px 0 rgba(43, 42, 76, 0.16);
+  --shadow-button-active: 0 2px 0 rgba(43, 42, 76, 0.18);
+  --shadow-float: 0 10px 26px rgba(43, 42, 76, 0.18);
+
+  /* Medidas responsive para app shell */
+  --tap-min: 48px;
+  --max-app-width: 520px;
+  --space-xs: clamp(6px, 1vh, 8px);
+  --space-sm: clamp(8px, 1.3vh, 12px);
+  --space-md: clamp(10px, 1.8vh, 16px);
+  --space-lg: clamp(14px, 2.4vh, 22px);
+
+  /* Transiciones */
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+}

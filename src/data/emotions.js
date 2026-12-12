@@ -1,0 +1,96 @@
+import { ASSETS_CONFIG } from './assetsConfig.js';
+
+export const EMOTIONS = [
+  {
+    id: 'alegria',
+    name: 'Alegría',
+    zoneName: 'Zona Amarilla',
+    zoneTitle: 'Zona Amarilla · Alegría',
+    monsterName: 'Solecito',
+    shortDescription: 'Brilla y sonríe cuando algo bonito pasa.',
+    color: '#FFD43B',
+    darkColor: '#D99B00',
+    softColor: '#FFF6CC',
+    audioPath: ASSETS_CONFIG.audio.emotions.alegria,
+    imagePath: ASSETS_CONFIG.images.monsters.alegria,
+    activityIds: [1, 2],
+  },
+  {
+    id: 'tristeza',
+    name: 'Tristeza',
+    zoneName: 'Zona Azul',
+    zoneTitle: 'Zona Azul · Tristeza',
+    monsterName: 'Gotita',
+    shortDescription: 'Necesita un abrazo suave cuando algo nos da pena.',
+    color: '#4DABF7',
+    darkColor: '#1971C2',
+    softColor: '#E7F5FF',
+    audioPath: ASSETS_CONFIG.audio.emotions.tristeza,
+    imagePath: ASSETS_CONFIG.images.monsters.tristeza,
+    activityIds: [3, 4],
+  },
+  {
+    id: 'sorpresa',
+    name: 'Sorpresa',
+    zoneName: 'Zona Naranja',
+    zoneTitle: 'Zona Naranja · Sorpresa',
+    monsterName: 'Chispita',
+    shortDescription: 'Abre mucho los ojos cuando pasa algo inesperado.',
+    color: '#FF922B',
+    darkColor: '#D9480F',
+    softColor: '#FFF0DB',
+    audioPath: ASSETS_CONFIG.audio.emotions.sorpresa,
+    imagePath: ASSETS_CONFIG.images.monsters.sorpresa,
+    activityIds: [5, 6],
+  },
+  {
+    id: 'miedo',
+    name: 'Miedo',
+    zoneName: 'Zona Morada',
+    zoneTitle: 'Zona Morada · Miedo',
+    monsterName: 'Sombrita',
+    shortDescription: 'Nos avisa cuando algo nos asusta y busca protección.',
+    color: '#9775FA',
+    darkColor: '#5F3DC4',
+    softColor: '#F3F0FF',
+    audioPath: ASSETS_CONFIG.audio.emotions.miedo,
+    imagePath: ASSETS_CONFIG.images.monsters.miedo,
+    activityIds: [7, 8],
+  },
+  {
+    id: 'asco',
+    name: 'Asco',
+    zoneName: 'Zona Verde',
+    zoneTitle: 'Zona Verde · Asco',
+    monsterName: 'Puchero',
+    shortDescription: 'Arruga la nariz cuando algo huele o sabe mal.',
+    color: '#51CF66',
+    darkColor: '#2B8A3E',
+    softColor: '#EBFBEE',
+    audioPath: ASSETS_CONFIG.audio.emotions.asco,
+    imagePath: ASSETS_CONFIG.images.monsters.asco,
+    activityIds: [9, 10],
+  },
+  {
+    id: 'ira',
+    name: 'Ira',
+    zoneName: 'Zona Roja',
+    zoneTitle: 'Zona Roja · Ira',
+    monsterName: 'Volcancito',
+    shortDescription: 'Siente calor cuando algo molesta y respira para calmarse.',
+    color: '#FF6B6B',
+    darkColor: '#C92A2A',
+    softColor: '#FFE3E3',
+    audioPath: ASSETS_CONFIG.audio.emotions.ira,
+    imagePath: ASSETS_CONFIG.images.monsters.ira,
+    activityIds: [11, 12],
+  },
+];
+
+export const EMOTIONS_BY_ID = Object.fromEntries(
+  EMOTIONS.map((emotion) => [emotion.id, emotion])
+);
+
+export function getEmotionById(emotionId) {
+  return EMOTIONS_BY_ID[emotionId] || null;
+}
