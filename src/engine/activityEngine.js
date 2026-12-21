@@ -996,9 +996,11 @@ export class ActivityEngine {
 
     audioManager.playSfx(hasMoreStages ? 'success' : 'celebration');
     const positiveText = stage ? stage.positiveFeedback : this.activity.feedback.positive;
+    const positiveSrc =
+      stage && stage.positiveAudioSrc ? stage.positiveAudioSrc : this.activity.audio.positive;
     const positiveVoicePromise = appConfig.isAutoReadEnabled()
       ? this.playAfterEmotion(emotionAudioPromise, {
-          src: this.activity.audio.positive,
+          src: positiveSrc,
           label: positiveText,
         })
       : null;
@@ -1053,9 +1055,10 @@ export class ActivityEngine {
     this.emotionBar.markRetry(emotion.id);
 
     audioManager.playSfx('retry');
+    const retrySrc = stage && stage.retryAudioSrc ? stage.retryAudioSrc : this.activity.audio.retry;
     if (appConfig.isAutoReadEnabled()) {
       this.playAfterEmotion(emotionAudioPromise, {
-        src: this.activity.audio.retry,
+        src: retrySrc,
         label: retryText,
       });
     }
@@ -1235,9 +1238,11 @@ export class ActivityEngine {
     } else if (this.phase === 'validated') {
       const stage = this.getCurrentStage();
       const positiveText = stage ? stage.positiveFeedback : this.activity.feedback.positive;
+      const positiveSrc =
+        stage && stage.positiveAudioSrc ? stage.positiveAudioSrc : this.activity.audio.positive;
       this.trackCtaVoice(
         audioManager.playVoice({
-          src: this.activity.audio.positive,
+          src: positiveSrc,
           label: positiveText,
         }),
         { expectedPhase: 'validated' }

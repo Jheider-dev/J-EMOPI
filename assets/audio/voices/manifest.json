@@ -1,0 +1,568 @@
+{
+  "primaryVoice": "es-PE-CamilaNeural",
+  "fallbackVoice": "es-MX-DaliaNeural",
+  "rate": "-8%",
+  "summary": {
+    "total": 88,
+    "generated": 88,
+    "skipped": 0,
+    "failed": 0,
+    "totalBytes": 3718512
+  },
+  "excluded": [
+    {
+      "reason": "Ya narrado dentro del video Act3_tristeza.mp4 (solo se sintetiza el aviso corto 'Escuchemos el cuento.').",
+      "scope": "Actividad 3 · Historia completa de La lechera"
+    },
+    {
+      "reason": "El texto visual 'Veamos el momento 1/2/3.' no se locuta automaticamente ni por boton; solo se lee la pregunta.",
+      "scope": "Actividad 7 · Frases 'Veamos el momento 1/2/3.' e intro redundante"
+    },
+    {
+      "reason": "Ya cubierto por el video Cuento de bienvenida.mp4 en la pantalla de los 6 monstruos.",
+      "scope": "Pantalla 6 Monstruos · intro-monstruos-cuento y welcome-start"
+    },
+    {
+      "reason": "Boton 'REGRESAR' eliminado de la pantalla de cierre (reemplazado por CONTINUAR / Repetir / Mapa).",
+      "scope": "Cierre · btn-regresar"
+    },
+    {
+      "reason": "Deduplicadas en q-como-te-sentiste.mp3 (compartida por Act. 2, 4, 8, 10 y 12) y q-como-crees-nino.mp3 (Act. 1 y 5).",
+      "scope": "Preguntas repetidas en 7 actividades (5 archivos ahorrados)"
+    },
+    {
+      "reason": "Efectos SFX (tap, success, retry, etc.) sintetizados limpiamente con Web Audio API sin depender de MP3 externos.",
+      "scope": "SFX · assets/audio/sfx/*"
+    }
+  ],
+  "files": [
+    {
+      "file": "emo-alegria.mp3",
+      "status": "generated",
+      "bytes": 11232,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "emo-tristeza.mp3",
+      "status": "generated",
+      "bytes": 11232,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "emo-sorpresa.mp3",
+      "status": "generated",
+      "bytes": 11232,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "emo-miedo.mp3",
+      "status": "generated",
+      "bytes": 11232,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "emo-asco.mp3",
+      "status": "generated",
+      "bytes": 11232,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "emo-ira.mp3",
+      "status": "generated",
+      "bytes": 11232,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "intro-monstruo-alegria.mp3",
+      "status": "generated",
+      "bytes": 35424,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "intro-monstruo-tristeza.mp3",
+      "status": "generated",
+      "bytes": 37008,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "intro-monstruo-sorpresa.mp3",
+      "status": "generated",
+      "bytes": 37440,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "intro-monstruo-miedo.mp3",
+      "status": "generated",
+      "bytes": 36720,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "intro-monstruo-asco.mp3",
+      "status": "generated",
+      "bytes": 35424,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "intro-monstruo-ira.mp3",
+      "status": "generated",
+      "bytes": 38304,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "q-como-te-sentiste.mp3",
+      "status": "generated",
+      "bytes": 12096,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "q-como-crees-nino.mp3",
+      "status": "generated",
+      "bytes": 15840,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-01-intro.mp3",
+      "status": "generated",
+      "bytes": 55584,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-01-positive.mp3",
+      "status": "generated",
+      "bytes": 38016,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-01-retry.mp3",
+      "status": "generated",
+      "bytes": 66096,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-01-closing.mp3",
+      "status": "generated",
+      "bytes": 65664,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-02-intro.mp3",
+      "status": "generated",
+      "bytes": 55152,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-02-positive.mp3",
+      "status": "generated",
+      "bytes": 35856,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-02-retry.mp3",
+      "status": "generated",
+      "bytes": 40752,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-02-closing.mp3",
+      "status": "generated",
+      "bytes": 60192,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-03-intro.mp3",
+      "status": "generated",
+      "bytes": 13392,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-03-question.mp3",
+      "status": "generated",
+      "bytes": 14112,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-03-positive.mp3",
+      "status": "generated",
+      "bytes": 36432,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-03-retry.mp3",
+      "status": "generated",
+      "bytes": 60336,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-03-closing.mp3",
+      "status": "generated",
+      "bytes": 69984,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-04-intro.mp3",
+      "status": "generated",
+      "bytes": 75024,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-04-positive.mp3",
+      "status": "generated",
+      "bytes": 41616,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-04-retry.mp3",
+      "status": "generated",
+      "bytes": 54144,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-04-closing.mp3",
+      "status": "generated",
+      "bytes": 84816,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-05-intro.mp3",
+      "status": "generated",
+      "bytes": 63936,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-05-gestos-listo.mp3",
+      "status": "generated",
+      "bytes": 46080,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-05-positive.mp3",
+      "status": "generated",
+      "bytes": 39600,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-05-retry.mp3",
+      "status": "generated",
+      "bytes": 52128,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-05-closing.mp3",
+      "status": "generated",
+      "bytes": 69696,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-06-intro.mp3",
+      "status": "generated",
+      "bytes": 65088,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-06-perrito-sorpresa.mp3",
+      "status": "generated",
+      "bytes": 47088,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-06-question.mp3",
+      "status": "generated",
+      "bytes": 19008,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-06-positive.mp3",
+      "status": "generated",
+      "bytes": 37008,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-06-retry.mp3",
+      "status": "generated",
+      "bytes": 53568,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-06-closing.mp3",
+      "status": "generated",
+      "bytes": 64656,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-07-m1-question.mp3",
+      "status": "generated",
+      "bytes": 15264,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-07-m1-positive.mp3",
+      "status": "generated",
+      "bytes": 40608,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-07-m1-retry.mp3",
+      "status": "generated",
+      "bytes": 38736,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-07-m2-question.mp3",
+      "status": "generated",
+      "bytes": 15696,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-07-m2-positive.mp3",
+      "status": "generated",
+      "bytes": 43344,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-07-m2-retry.mp3",
+      "status": "generated",
+      "bytes": 49392,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-07-m3-question.mp3",
+      "status": "generated",
+      "bytes": 15120,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-07-m3-positive.mp3",
+      "status": "generated",
+      "bytes": 40464,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-07-m3-retry.mp3",
+      "status": "generated",
+      "bytes": 37296,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-07-closing.mp3",
+      "status": "generated",
+      "bytes": 81792,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-08-intro.mp3",
+      "status": "generated",
+      "bytes": 61056,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-08-positive.mp3",
+      "status": "generated",
+      "bytes": 54432,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-08-retry.mp3",
+      "status": "generated",
+      "bytes": 51984,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-08-closing.mp3",
+      "status": "generated",
+      "bytes": 63216,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-09-intro.mp3",
+      "status": "generated",
+      "bytes": 75744,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-09-question.mp3",
+      "status": "generated",
+      "bytes": 21024,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-09-positive.mp3",
+      "status": "generated",
+      "bytes": 43344,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-09-retry.mp3",
+      "status": "generated",
+      "bytes": 58608,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-09-closing.mp3",
+      "status": "generated",
+      "bytes": 69984,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-10-intro.mp3",
+      "status": "generated",
+      "bytes": 68256,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-10-reaccion-no-me-gusta.mp3",
+      "status": "generated",
+      "bytes": 11232,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-10-reaccion-agg.mp3",
+      "status": "generated",
+      "bytes": 11232,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-10-reaccion-iuuuu.mp3",
+      "status": "generated",
+      "bytes": 11232,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-10-reaccion-puaj.mp3",
+      "status": "generated",
+      "bytes": 11232,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-10-reaccion-guacala.mp3",
+      "status": "generated",
+      "bytes": 11232,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-10-positive.mp3",
+      "status": "generated",
+      "bytes": 53280,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-10-retry.mp3",
+      "status": "generated",
+      "bytes": 49392,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-10-closing.mp3",
+      "status": "generated",
+      "bytes": 91296,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-11-intro.mp3",
+      "status": "generated",
+      "bytes": 58896,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-11-question.mp3",
+      "status": "generated",
+      "bytes": 13824,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-11-pista-nube.mp3",
+      "status": "generated",
+      "bytes": 31248,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-11-pista-pecho.mp3",
+      "status": "generated",
+      "bytes": 33984,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-11-pista-manos.mp3",
+      "status": "generated",
+      "bytes": 32400,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-11-positive.mp3",
+      "status": "generated",
+      "bytes": 58320,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-11-retry.mp3",
+      "status": "generated",
+      "bytes": 57024,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-11-closing.mp3",
+      "status": "generated",
+      "bytes": 75744,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-12-intro.mp3",
+      "status": "generated",
+      "bytes": 80496,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-12-pista-mejillas.mp3",
+      "status": "generated",
+      "bytes": 29808,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-12-pista-ceno.mp3",
+      "status": "generated",
+      "bytes": 23184,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-12-pista-punos.mp3",
+      "status": "generated",
+      "bytes": 32112,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-12-positive.mp3",
+      "status": "generated",
+      "bytes": 57168,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-12-retry.mp3",
+      "status": "generated",
+      "bytes": 55728,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-12-closing.mp3",
+      "status": "generated",
+      "bytes": 72720,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-12-respira-1.mp3",
+      "status": "generated",
+      "bytes": 19440,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-12-respira-2.mp3",
+      "status": "generated",
+      "bytes": 23472,
+      "voice": "es-PE-CamilaNeural"
+    },
+    {
+      "file": "act-12-respira-3.mp3",
+      "status": "generated",
+      "bytes": 26784,
+      "voice": "es-PE-CamilaNeural"
+    }
+  ]
+}

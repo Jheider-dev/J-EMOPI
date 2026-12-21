@@ -225,7 +225,7 @@ export function renderIntroMonstersScreen({ container, navigate }) {
           '“Había una vez seis monstruitos de colores que ayudaban a los niños a entender cómo se sienten...”';
       }
       audioManager.playVoice({
-        src: ASSETS_CONFIG.audio.voices.introMonstersStory,
+        src: '',
         label: 'Cuento de EMOPI: Conoce a Alegría, Tristeza, Sorpresa, Miedo, Asco e Ira.',
         durationMs: 4000,
       });
@@ -283,7 +283,7 @@ export function renderIntroMonstersScreen({ container, navigate }) {
     const fullMessage = `${emotion.name}. ${emotion.monsterName}: ${emotion.shortDescription}`;
     audioManager
       .playVoice({
-        src: emotion.audioPath,
+        src: emotion.introAudioPath || emotion.audioPath,
         label: fullMessage,
       })
       .then(() => {

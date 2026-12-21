@@ -646,6 +646,10 @@ class AudioManager {
 
         const audio = new Audio();
         audio.preload = 'auto';
+        audio.playbackRate = appConfig.getVoiceSpeed() === 'slow' ? 0.88 : 1;
+        if ('preservesPitch' in audio) {
+          audio.preservesPitch = true;
+        }
         audio.src = src;
         this.activeVoiceAudio = audio;
 

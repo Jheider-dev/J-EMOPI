@@ -33,35 +33,45 @@ export const ASSETS_CONFIG = {
   },
   audio: {
     emotions: {
-      alegria: './assets/audio/emotions/alegria.mp3',
-      tristeza: './assets/audio/emotions/tristeza.mp3',
-      sorpresa: './assets/audio/emotions/sorpresa.mp3',
-      miedo: './assets/audio/emotions/miedo.mp3',
-      asco: './assets/audio/emotions/asco.mp3',
-      ira: './assets/audio/emotions/ira.mp3',
+      alegria: './assets/audio/voices/emo-alegria.mp3',
+      tristeza: './assets/audio/voices/emo-tristeza.mp3',
+      sorpresa: './assets/audio/voices/emo-sorpresa.mp3',
+      miedo: './assets/audio/voices/emo-miedo.mp3',
+      asco: './assets/audio/voices/emo-asco.mp3',
+      ira: './assets/audio/voices/emo-ira.mp3',
     },
-    sfx: {
-      tap: './assets/audio/sfx/tap.mp3',
-      success: './assets/audio/sfx/success.mp3',
-      retry: './assets/audio/sfx/retry.mp3',
-      celebration: './assets/audio/sfx/celebration.mp3',
-      magic: './assets/audio/sfx/magic.mp3',
-      bark: './assets/audio/sfx/bark.mp3',
-      storm: './assets/audio/sfx/storm.mp3',
-      yuck: './assets/audio/sfx/yuck.mp3',
-      spark: './assets/audio/sfx/spark.mp3',
-      breathe: './assets/audio/sfx/breathe.mp3',
+    introMonsters: {
+      alegria: './assets/audio/voices/intro-monstruo-alegria.mp3',
+      tristeza: './assets/audio/voices/intro-monstruo-tristeza.mp3',
+      sorpresa: './assets/audio/voices/intro-monstruo-sorpresa.mp3',
+      miedo: './assets/audio/voices/intro-monstruo-miedo.mp3',
+      asco: './assets/audio/voices/intro-monstruo-asco.mp3',
+      ira: './assets/audio/voices/intro-monstruo-ira.mp3',
+    },
+    sfx: {},
+    questions: {
+      comoTeSentiste: './assets/audio/voices/q-como-te-sentiste.mp3',
+      comoCreesNino: './assets/audio/voices/q-como-crees-nino.mp3',
     },
     voices: {
-      welcomeStart: './assets/audio/voices/welcome-start.mp3',
-      introMonstersStory: './assets/audio/voices/intro-monstruos-cuento.mp3',
-      buttonRegresar: './assets/audio/voices/btn-regresar.mp3',
       act05GesturesDone: './assets/audio/voices/act-05-gestos-listo.mp3',
       act06PuppyFound: './assets/audio/voices/act-06-perrito-sorpresa.mp3',
       act07Stages: {
-        1: './assets/audio/voices/act-07-momento-1-gatito.mp3',
-        2: './assets/audio/voices/act-07-momento-2-cerdito.mp3',
-        3: './assets/audio/voices/act-07-momento-3-zorrito.mp3',
+        1: {
+          question: './assets/audio/voices/act-07-m1-question.mp3',
+          positive: './assets/audio/voices/act-07-m1-positive.mp3',
+          retry: './assets/audio/voices/act-07-m1-retry.mp3',
+        },
+        2: {
+          question: './assets/audio/voices/act-07-m2-question.mp3',
+          positive: './assets/audio/voices/act-07-m2-positive.mp3',
+          retry: './assets/audio/voices/act-07-m2-retry.mp3',
+        },
+        3: {
+          question: './assets/audio/voices/act-07-m3-question.mp3',
+          positive: './assets/audio/voices/act-07-m3-positive.mp3',
+          retry: './assets/audio/voices/act-07-m3-retry.mp3',
+        },
       },
       act10Reactions: {
         noMeGusta: './assets/audio/voices/act-10-reaccion-no-me-gusta.mp3',
@@ -111,11 +121,31 @@ export const ASSETS_CONFIG = {
   },
 };
 
+const SHARED_QUESTIONS = {
+  1: ASSETS_CONFIG.audio.questions.comoCreesNino,
+  2: ASSETS_CONFIG.audio.questions.comoTeSentiste,
+  4: ASSETS_CONFIG.audio.questions.comoTeSentiste,
+  5: ASSETS_CONFIG.audio.questions.comoCreesNino,
+  8: ASSETS_CONFIG.audio.questions.comoTeSentiste,
+  10: ASSETS_CONFIG.audio.questions.comoTeSentiste,
+  12: ASSETS_CONFIG.audio.questions.comoTeSentiste,
+};
+
 export function buildActivityVoicePaths(activityId) {
-  const num = String(activityId).padStart(2, '0');
+  const id = Number(activityId);
+  const num = String(id).padStart(2, '0');
+  if (id === 7) {
+    return {
+      intro: '',
+      question: ASSETS_CONFIG.audio.voices.act07Stages[1].question,
+      positive: ASSETS_CONFIG.audio.voices.act07Stages[1].positive,
+      retry: ASSETS_CONFIG.audio.voices.act07Stages[1].retry,
+      closing: `./assets/audio/voices/act-${num}-closing.mp3`,
+    };
+  }
   return {
     intro: `./assets/audio/voices/act-${num}-intro.mp3`,
-    question: `./assets/audio/voices/act-${num}-question.mp3`,
+    question: SHARED_QUESTIONS[id] || `./assets/audio/voices/act-${num}-question.mp3`,
     positive: `./assets/audio/voices/act-${num}-positive.mp3`,
     retry: `./assets/audio/voices/act-${num}-retry.mp3`,
     closing: `./assets/audio/voices/act-${num}-closing.mp3`,

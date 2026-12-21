@@ -19,18 +19,12 @@ Cuando coloques los archivos definitivos con estos nombres exactos, la aplicaci�
   - `act-11-parque-tormenta-3p.png` (Ira · 3.ª persona · Parque con mamá y nube de tormenta)
   - `act-12-bloques-tormenta-1p.png` (Ira · 1.ª persona · Torre de bloques caída y tormenta)
 - `assets/images/ui/`: `icon-emopi.svg` y adornos del mapa
-- `assets/audio/emotions/`: `alegria.mp3`, `tristeza.mp3`, `sorpresa.mp3`, `miedo.mp3`, `asco.mp3`, `ira.mp3`
-- `assets/audio/voices/`:
-  - `btn-regresar.mp3` (locución del botón REGRESAR al volver al mapa)
-  - Narraciones por etapa (`act-01-intro.mp3`..`act-12-closing.mp3`)
-  - Act. 6: `act-06-ladrido.mp3`, `act-06-perrito-sorpresa.mp3`
-  - Act. 7: `act-07-cancion-oscuridad.mp3`, `act-07-momento-1-gatito.mp3`, `act-07-momento-2-cerdito.mp3`, `act-07-momento-3-zorrito.mp3`
-  - Act. 8: `act-08-tormenta-fx.mp3`
-  - Act. 9: `act-09-cuento-alan.mp3`
-  - Act. 10: `act-10-reaccion-no-me-gusta.mp3`, `act-10-reaccion-agg.mp3`, `act-10-reaccion-iuuuu.mp3`, `act-10-reaccion-puaj.mp3`, `act-10-reaccion-guacala.mp3`
-  - Act. 11: `act-11-cancion-tormenta.mp3`, `act-11-pista-nube.mp3`, `act-11-pista-pecho.mp3`, `act-11-pista-manos.mp3`
-  - Act. 12: `act-12-pista-mejillas.mp3`, `act-12-pista-ceno.mp3`, `act-12-pista-punos.mp3`, `act-12-respira-1..3.mp3`
-- `assets/audio/sfx/`: `tap.mp3`, `success.mp3`, `retry.mp3`, `celebration.mp3`, `magic.mp3`, `bark.mp3`, `storm.mp3`, `yuck.mp3`, `spark.mp3`, `breathe.mp3`
+- `assets/audio/voices/`: **88 locuciones neuronales en español** generadas con `edge-tts` (`es-PE-CamilaNeural`, `rate="-8%"`) vía `python scripts/generar_audios.py` y auditadas en `assets/audio/voices/manifest.json`:
+  - Emociones cortas: `emo-{alegria,tristeza,sorpresa,miedo,asco,ira}.mp3`
+  - Pasarela de los 6 monstruos: `intro-monstruo-{alegria,tristeza,sorpresa,miedo,asco,ira}.mp3`
+  - Preguntas deduplicadas: `q-como-te-sentiste.mp3` (Act. 2, 4, 8, 10, 12) y `q-como-crees-nino.mp3` (Act. 1, 5)
+  - Etapas por actividad (`act-01..12-*`, incluyendo los 3 momentos de Act. 7, reacciones de Act. 10, pistas de Act. 11–12 y respiración de Act. 12)
+- `assets/audio/sfx/`: los efectos cortos (`tap`, `success`, `retry`, `celebration`, `magic`, `bark`, `storm`, `yuck`, `spark`, `breathe`) se sintetizan directamente con Web Audio API sin depender de archivos externos ni generar 404.
 - `assets/video/`:
   - Videos de introducción (una sola reproducción con transición automática al video principal en bucle): `Act5_sorpresa_introduccion.mp4`, `Act11_ira_introduccion.mp4`
   - Videos de los 3 momentos de la Actividad 7 (en bucle por momento): `Act7_miedo_m1.mp4`, `Act7_miedo_m2.mp4`, `Act7_miedo_m3.mp4`

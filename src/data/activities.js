@@ -201,7 +201,9 @@ export const ACTIVITIES = [
         positiveFeedback: '¡Muy bien! El gatito sintió Miedo al ver ojos en el tronco oscuro… ¡pero solo era un pollito!',
         retryFeedback: 'Mira los ojos grandes del gatito frente al tronco oscuro. ¿Qué emoción morada siente?',
         videoPath: ASSETS_CONFIG.video.act07Stages[1],
-        audioSrc: ASSETS_CONFIG.audio.voices.act07Stages[1],
+        audioSrc: ASSETS_CONFIG.audio.voices.act07Stages[1].question,
+        positiveAudioSrc: ASSETS_CONFIG.audio.voices.act07Stages[1].positive,
+        retryAudioSrc: ASSETS_CONFIG.audio.voices.act07Stages[1].retry,
       },
       {
         index: 1,
@@ -213,7 +215,9 @@ export const ACTIVITIES = [
         positiveFeedback: '¡Excelente! El cerdito sintió Miedo en el ático oscuro… ¡y al iluminar solo era un ratoncito!',
         retryFeedback: 'El ático está oscuro y el cerdito se sobresalta. ¿Cuál es la emoción morada? ¡Inténtalo otra vez!',
         videoPath: ASSETS_CONFIG.video.act07Stages[2],
-        audioSrc: ASSETS_CONFIG.audio.voices.act07Stages[2],
+        audioSrc: ASSETS_CONFIG.audio.voices.act07Stages[2].question,
+        positiveAudioSrc: ASSETS_CONFIG.audio.voices.act07Stages[2].positive,
+        retryAudioSrc: ASSETS_CONFIG.audio.voices.act07Stages[2].retry,
       },
       {
         index: 2,
@@ -225,7 +229,9 @@ export const ACTIVITIES = [
         positiveFeedback: '¡Bravo! El zorrito sintió Miedo en el cuarto oscuro… ¡y al mirar de cerca era un cachorrito!',
         retryFeedback: 'El cuarto está oscuro y el zorrito duda al entrar. ¿Qué emoción morada siente?',
         videoPath: ASSETS_CONFIG.video.act07Stages[3],
-        audioSrc: ASSETS_CONFIG.audio.voices.act07Stages[3],
+        audioSrc: ASSETS_CONFIG.audio.voices.act07Stages[3].question,
+        positiveAudioSrc: ASSETS_CONFIG.audio.voices.act07Stages[3].positive,
+        retryAudioSrc: ASSETS_CONFIG.audio.voices.act07Stages[3].retry,
       },
     ],
     scene: {
