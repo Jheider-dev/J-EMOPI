@@ -1,4 +1,4 @@
-const CACHE_NAME = 'emopi-core-v21';
+const CACHE_NAME = 'emopi-core-v22';
 
 const CORE_ASSETS = [
   './',
