@@ -30,19 +30,57 @@ function svgWaterDrop(x, y) {
   return `<path transform="translate(${x} ${y})" d="M0 -12 C6 -3 9 2 9 6 A9 9 0 0 1 -9 6 C-9 2 -6 -3 0 -12 Z" fill="#4DABF7" stroke="#1971C2" stroke-width="2"/>`;
 }
 
+function svgMosquito(x, y, flip = 1) {
+  return `
+    <g transform="translate(${x} ${y}) scale(${flip} 1)">
+      <ellipse cx="-3" cy="-4" rx="4.5" ry="2.2" fill="#FFFFFF" opacity="0.85" transform="rotate(-25 -3 -4)"/>
+      <ellipse cx="3" cy="-4" rx="4.5" ry="2.2" fill="#FFFFFF" opacity="0.85" transform="rotate(25 3 -4)"/>
+      <ellipse cx="0" cy="0" rx="5" ry="2.2" fill="#343A40"/>
+      <line x1="5" y1="0" x2="9" y2="1" stroke="#343A40" stroke-width="1.2" stroke-linecap="round"/>
+    </g>
+  `;
+}
+
+function svgPuppy({ x, y, scale = 1 }) {
+  return `
+    <g transform="translate(${x} ${y}) scale(${scale})">
+      <ellipse cx="-16" cy="-4" rx="6" ry="12" fill="#9C6644" transform="rotate(14 -16 -4)"/>
+      <ellipse cx="16" cy="-4" rx="6" ry="12" fill="#9C6644" transform="rotate(-14 16 -4)"/>
+      <circle cx="0" cy="-6" r="16" fill="#DDB892" stroke="#9C6644" stroke-width="2"/>
+      <ellipse cx="0" cy="0" rx="9" ry="7" fill="#FFF3E0"/>
+      <circle cx="-6" cy="-9" r="2.6" fill="#2B2A4C"/>
+      <circle cx="6" cy="-9" r="2.6" fill="#2B2A4C"/>
+      <circle cx="-7" cy="-10" r="0.9" fill="#FFFFFF"/>
+      <circle cx="5" cy="-10" r="0.9" fill="#FFFFFF"/>
+      <ellipse cx="0" cy="-3" rx="3.4" ry="2.4" fill="#2B2A4C"/>
+      <path d="M-4 2 Q0 6 4 2" fill="none" stroke="#2B2A4C" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M-2 3 C-2 8 2 8 2 3" fill="#FF8787"/>
+    </g>
+  `;
+}
+
+function svgStormCloud({ x, y, scale = 1 }) {
+  return `
+    <g transform="translate(${x} ${y}) scale(${scale})">
+      <ellipse cx="0" cy="0" rx="34" ry="14" fill="#495057"/>
+      <ellipse cx="-20" cy="4" rx="18" ry="11" fill="#495057"/>
+      <ellipse cx="22" cy="4" rx="18" ry="11" fill="#495057"/>
+      <polygon points="0,12 -8,28 2,28 -4,40 12,22 2,22" fill="#FFD43B"/>
+    </g>
+  `;
+}
+
 function renderCharacterHead({
   x,
   y,
-  avatarId = 'nino',
   mood = 'happy',
   partyHat = false,
   braids = false,
   scale = 1,
   gestureState = {},
 }) {
-  const isGirl = avatarId === 'nina' || braids;
-  const hairColor = isGirl ? '#5C3A21' : '#4A342E';
-  const shirtColor = isGirl ? '#F06595' : '#339AF0';
+  const hairColor = braids ? '#5C3A21' : '#4A342E';
+  const shirtColor = braids ? '#F06595' : '#339AF0';
 
   const wideEyes = mood === 'surprised' || mood === 'scared' || Boolean(gestureState.eyes);
   const raisedBrows = mood === 'surprised' || Boolean(gestureState.brows);
@@ -129,7 +167,7 @@ function renderCharacterHead({
     <g transform="translate(${x} ${y}) scale(${scale}) translate(${-x} ${-y})">
       <path d="M${x - 28} ${y + 56} C${x - 26} ${y + 28} ${x + 26} ${y + 28} ${x + 28} ${y + 56} Z" fill="${shirtColor}"/>
       ${
-        isGirl
+        braids
           ? `
             <circle cx="${x - 28}" cy="${y - 4}" r="11" fill="${hairColor}"/>
             <circle cx="${x + 28}" cy="${y - 4}" r="11" fill="${hairColor}"/>
@@ -196,7 +234,7 @@ function renderWhiteRabbit({ x, y }) {
   `;
 }
 
-function renderBirthdayScene({ avatarId = 'nino', isFirstPerson = false, validated = false }) {
+function renderBirthdayScene({ isFirstPerson = false, validated = false }) {
   const mood = validated ? 'joyful' : 'happy';
   const sparkles = validated
     ? `${svgSparkle(66, 56, 11, '#FF922B')}${svgSparkle(294, 56, 11, '#4DABF7')}${svgStar(180, 26, 11, '#FFD43B')}`
@@ -221,7 +259,7 @@ function renderBirthdayScene({ avatarId = 'nino', isFirstPerson = false, validat
       <ellipse cx="82" cy="116" rx="14" ry="17" fill="#51CF66"/>
       <ellipse cx="282" cy="118" rx="14" ry="17" fill="#FFD43B"/>
 
-      ${renderCharacterHead({ x: 180, y: 100, avatarId: isFirstPerson ? avatarId : 'nino', mood, partyHat: true })}
+      ${renderCharacterHead({ x: 180, y: 100, mood, partyHat: true })}
 
       <rect x="64" y="160" width="232" height="44" rx="12" fill="#FFE8CC" stroke="#FFA94D" stroke-width="3"/>
       <rect x="142" y="136" width="76" height="32" rx="8" fill="#FFC9C9" stroke="#F06595" stroke-width="3"/>
@@ -256,7 +294,7 @@ function renderMilkmaidScene({ validated = false }) {
       <ellipse cx="64" cy="36" rx="26" ry="12" fill="#FFFFFF" opacity="0.9"/>
       <ellipse cx="82" cy="34" rx="18" ry="10" fill="#FFFFFF" opacity="0.9"/>
       ${comfortAura}
-      ${renderCharacterHead({ x: 132, y: 88, avatarId: 'nina', mood: 'sad', braids: true })}
+      ${renderCharacterHead({ x: 132, y: 88, mood: 'sad', braids: true })}
       <path d="M114 144 L150 144 L156 172 L108 172 Z" fill="#FFFFFF" stroke="#D0EBFF" stroke-width="2.5"/>
       <ellipse cx="246" cy="176" rx="56" ry="17" fill="#FFFFFF" stroke="#A5D8FF" stroke-width="3"/>
       <circle cx="296" cy="158" r="7" fill="#FFFFFF"/>
@@ -271,7 +309,7 @@ function renderMilkmaidScene({ validated = false }) {
   `;
 }
 
-function renderParkFallScene({ avatarId = 'nino', validated = false }) {
+function renderParkFallScene({ validated = false }) {
   const supportVisual = validated
     ? `${svgHeart(80, 56, 1.1, '#4DABF7')}${svgSparkle(268, 56, 10, '#FFD43B')}`
     : '';
@@ -287,7 +325,7 @@ function renderParkFallScene({ avatarId = 'nino', validated = false }) {
       <rect x="0" y="136" width="360" height="74" fill="#8CE99A"/>
       <path d="M0 162 Q180 144 360 168 L360 210 L0 210 Z" fill="#F4DFC1"/>
       ${supportVisual}
-      ${renderCharacterHead({ x: 168, y: 90, avatarId, mood: 'sad' })}
+      ${renderCharacterHead({ x: 168, y: 90, mood: 'sad' })}
       <path d="M168 148 L216 164 L244 156" fill="none" stroke="#3B5BDB" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
       <circle cx="216" cy="162" r="9" fill="#FF8787" opacity="0.85"/>
       <circle cx="216" cy="162" r="4" fill="#FA5252"/>
@@ -335,7 +373,6 @@ function renderCircusMagicScene({ validated = false, sceneMeta = {} }) {
       ${renderCharacterHead({
         x: 268,
         y: 112,
-        avatarId: 'nino',
         mood: isFullSurprise ? 'surprised' : 'neutral',
         gestureState: activeGestures,
       })}
@@ -345,89 +382,225 @@ function renderCircusMagicScene({ validated = false, sceneMeta = {} }) {
   `;
 }
 
-function renderMagicHatFirstScene({ avatarId = 'nino', validated = false, sceneMeta = {} }) {
-  const gesture = sceneMeta.selectedGesture || '';
-  const gestureState = {
-    eyes: validated || gesture === 'eyes' || gesture === 'hands',
-    brows: validated || Boolean(gesture),
-    mouth: validated || gesture === 'mouth' || gesture === 'eyes',
-    hands: validated || gesture === 'hands',
-  };
+function renderPuppyBoxesFirstScene({ validated = false, sceneMeta = {}, showHotspots = false }) {
+  const openedBox = sceneMeta.openedBox || (validated ? 'yellow' : '');
+  const boxes = [
+    { id: 'red', x: 162, color: '#FF6B6B', dark: '#C92A2A', ribbon: '#FFF3BF', label: 'Abrir caja roja' },
+    { id: 'blue', x: 228, color: '#4DABF7', dark: '#1971C2', ribbon: '#FFE066', label: 'Abrir caja azul' },
+    { id: 'yellow', x: 294, color: '#FFD43B', dark: '#D99B00', ribbon: '#FF6B6B', label: 'Abrir caja amarilla' },
+  ];
+
+  const isSurprised = Boolean(openedBox) || validated;
 
   return `
-    <svg viewBox="0 0 360 210" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Protagonista sosteniendo el sombrero negro del que sale un conejo blanco">
-      <rect width="360" height="210" rx="18" fill="#FFF0DB"/>
-      <circle cx="180" cy="108" r="88" fill="#FFE8CC" opacity="0.8"/>
-      ${svgSparkle(52, 54, 11, '#FF922B')}
-      ${svgSparkle(308, 54, 11, '#FF922B')}
-      ${svgStar(56, 162, 9, '#FFD43B')}
-      ${svgStar(304, 162, 9, '#FFD43B')}
+    <svg viewBox="0 0 360 210" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Puerta de entrada de una casa con tres cajas de colores y un perrito sorpresa">
+      <!-- Recibidor calido de casa y puerta abierta -->
+      <rect width="360" height="210" rx="18" fill="#FFF5E4"/>
+      <rect x="0" y="154" width="360" height="56" fill="#F3D9B1"/>
 
+      <!-- Marco de puerta abierta -->
+      <rect x="20" y="22" width="96" height="142" rx="8" fill="#D0EBFF" stroke="#B07D4B" stroke-width="5"/>
+      <polygon points="20,22 52,32 52,154 20,164" fill="#C98A54" stroke="#8C582B" stroke-width="2.5"/>
+      <circle cx="44" cy="96" r="3.5" fill="#FFD43B"/>
+
+      <!-- Protagonista entrando -->
       ${renderCharacterHead({
-        x: 122,
+        x: 84,
         y: 102,
-        avatarId,
-        mood: validated ? 'surprised' : 'neutral',
-        gestureState,
+        mood: isSurprised ? 'surprised' : 'happy',
+        gestureState: isSurprised ? { eyes: true, brows: true, mouth: true, hands: true } : {},
       })}
 
-      ${renderWhiteRabbit({ x: 242, y: 120 })}
-      <rect x="214" y="122" width="56" height="44" rx="7" fill="#212529"/>
-      <rect x="214" y="150" width="56" height="8" fill="#FF922B"/>
-      <ellipse cx="242" cy="122" rx="40" ry="8" fill="#343A40"/>
-      ${svgStar(198, 60, 10, '#FFD43B')}
+      <!-- Las 3 cajas de colores -->
+      ${boxes
+        .map((box) => {
+          const isOpen = openedBox === box.id;
+          return `
+            <g>
+              ${isOpen ? svgPuppy({ x: box.x, y: 120, scale: 1.05 }) : ''}
+              ${isOpen ? svgSparkle(box.x - 24, 92, 8, '#FF922B') : ''}
+              ${isOpen ? svgSparkle(box.x + 24, 90, 8, '#FFD43B') : ''}
+              <rect x="${box.x - 24}" y="128" width="48" height="42" rx="6" fill="${box.color}" stroke="${box.dark}" stroke-width="2.6"/>
+              <rect x="${box.x - 5}" y="128" width="10" height="42" fill="${box.ribbon}"/>
+              ${
+                isOpen
+                  ? `<rect x="${box.x - 28}" y="108" width="56" height="10" rx="4" fill="${box.color}" stroke="${box.dark}" stroke-width="2.4" transform="rotate(-24 ${box.x - 24} 118)"/>`
+                  : `<rect x="${box.x - 27}" y="120" width="54" height="12" rx="4" fill="${box.color}" stroke="${box.dark}" stroke-width="2.4"/>`
+              }
+              ${
+                showHotspots && !openedBox
+                  ? renderHotspotRing({ id: box.id, cx: box.x, cy: 146, r: 24, active: false, label: box.label })
+                  : ''
+              }
+            </g>
+          `;
+        })
+        .join('')}
+
+      ${validated ? `${svgStar(140, 44, 10, '#FFD43B')}${svgHeart(186, 48, 0.9, '#FF6B6B')}` : ''}
     </svg>
   `;
 }
 
-function renderKoteDarkScene({ validated = false, sceneMeta = {} }) {
+function renderDarknessStageScene({ stageIndex = 0, validated = false, sceneMeta = {} }) {
   const lightOn = validated;
   const songPlaying = Boolean(sceneMeta.mediaPlayed);
 
+  if (stageIndex === 1) {
+    // Momento 2: Cerdito en el atico oscuro -> raton
+    return `
+      <svg viewBox="0 0 360 210" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Cerdito en un atico oscuro descubriendo un ratoncito">
+        <rect width="360" height="210" rx="18" fill="${lightOn ? '#3D315E' : '#1A1630'}"/>
+        <polygon points="0,0 180,36 360,0" fill="#120F24" opacity="0.65"/>
+        <rect x="0" y="160" width="360" height="50" fill="${lightOn ? '#4A3B6E' : '#141126'}"/>
+        ${lightOn ? `<circle cx="246" cy="136" r="68" fill="#FFE066" opacity="0.24"/>` : ''}
+
+        <!-- Cerdito asustado -->
+        <g transform="translate(114 124)">
+          <ellipse cx="0" cy="24" rx="30" ry="22" fill="#FFCCD5" stroke="#E5989B" stroke-width="2.4"/>
+          <polygon points="-24,-18 -30,-40 -8,-28" fill="#FFB3C1" stroke="#E5989B" stroke-width="2.2" stroke-linejoin="round"/>
+          <polygon points="24,-18 30,-40 8,-28" fill="#FFB3C1" stroke="#E5989B" stroke-width="2.2" stroke-linejoin="round"/>
+          <circle cx="0" cy="-8" r="25" fill="#FFCCD5" stroke="#E5989B" stroke-width="2.4"/>
+          <circle cx="-9" cy="-12" r="6" fill="#FFFFFF" stroke="#2B2A4C" stroke-width="2"/>
+          <circle cx="9" cy="-12" r="6" fill="#FFFFFF" stroke="#2B2A4C" stroke-width="2"/>
+          <circle cx="-9" cy="-12" r="2.8" fill="#2B2A4C"/>
+          <circle cx="9" cy="-12" r="2.8" fill="#2B2A4C"/>
+          <ellipse cx="0" cy="1" rx="10" ry="7" fill="#FF8FA3" stroke="#C9184A" stroke-width="1.8"/>
+          <circle cx="-3.5" cy="1" r="1.8" fill="#590D22"/>
+          <circle cx="3.5" cy="1" r="1.8" fill="#590D22"/>
+        </g>
+
+        <!-- Caja vieja del atico + ojos misteriosos o ratoncito revelado -->
+        <rect x="218" y="118" width="76" height="50" rx="8" fill="#5C4D7D" stroke="#3B2F63" stroke-width="2.5"/>
+        ${
+          lightOn
+            ? `
+              <g transform="translate(256 106)">
+                <circle cx="-11" cy="-12" r="8" fill="#CED4DA" stroke="#868E96" stroke-width="2"/>
+                <circle cx="11" cy="-12" r="8" fill="#CED4DA" stroke="#868E96" stroke-width="2"/>
+                <circle cx="-11" cy="-12" r="4" fill="#FFC9C9"/>
+                <circle cx="11" cy="-12" r="4" fill="#FFC9C9"/>
+                <ellipse cx="0" cy="2" rx="14" ry="11" fill="#DEE2E6" stroke="#868E96" stroke-width="2"/>
+                <circle cx="-4" cy="0" r="2" fill="#2B2A4C"/>
+                <circle cx="4" cy="0" r="2" fill="#2B2A4C"/>
+                <circle cx="0" cy="5" r="2.5" fill="#FF8787"/>
+              </g>
+              ${svgLampGlow(304, 54)}
+            `
+            : `
+              <circle cx="246" cy="108" r="5" fill="#FFE066"/>
+              <circle cx="266" cy="108" r="5" fill="#FFE066"/>
+              <circle cx="246" cy="108" r="2" fill="#2B2A4C"/>
+              <circle cx="266" cy="108" r="2" fill="#2B2A4C"/>
+            `
+        }
+      </svg>
+    `;
+  }
+
+  if (stageIndex === 2) {
+    // Momento 3: Zorrito en cuarto oscuro -> cachorrito
+    return `
+      <svg viewBox="0 0 360 210" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Zorrito en un cuarto oscuro descubriendo un cachorrito">
+        <rect width="360" height="210" rx="18" fill="${lightOn ? '#3D315E' : '#18152E'}"/>
+        <rect x="26" y="24" width="68" height="58" rx="8" fill="#132240" stroke="#7950F2" stroke-width="3"/>
+        <path d="M46 42 A10 10 0 1 0 58 54 A7 7 0 1 1 46 42 Z" fill="#FFE066"/>
+        <rect x="0" y="160" width="360" height="50" fill="${lightOn ? '#4B3E72' : '#120F24'}"/>
+        ${lightOn ? `<circle cx="250" cy="136" r="70" fill="#FFE066" opacity="0.24"/>` : ''}
+
+        <!-- Zorrito -->
+        <g transform="translate(116 124)">
+          <ellipse cx="0" cy="24" rx="30" ry="22" fill="#FF922B" stroke="#D9480F" stroke-width="2.4"/>
+          <polygon points="-24,-16 -30,-44 -6,-26" fill="#FF922B" stroke="#D9480F" stroke-width="2.2" stroke-linejoin="round"/>
+          <polygon points="24,-16 30,-44 6,-26" fill="#FF922B" stroke="#D9480F" stroke-width="2.2" stroke-linejoin="round"/>
+          <polygon points="0,18 -26,-10 0,-28 26,-10" fill="#FF922B" stroke="#D9480F" stroke-width="2.2" stroke-linejoin="round"/>
+          <polygon points="0,18 -14,2 14,2" fill="#FFFFFF"/>
+          <circle cx="-9" cy="-8" r="6" fill="#FFFFFF" stroke="#2B2A4C" stroke-width="2"/>
+          <circle cx="9" cy="-8" r="6" fill="#FFFFFF" stroke="#2B2A4C" stroke-width="2"/>
+          <circle cx="-9" cy="-8" r="2.8" fill="#2B2A4C"/>
+          <circle cx="9" cy="-8" r="2.8" fill="#2B2A4C"/>
+          <circle cx="0" cy="10" r="3" fill="#2B2A4C"/>
+        </g>
+
+        <!-- Manta en el cuarto oscuro + ojos o cachorrito revelado -->
+        <path d="M204 166 Q252 104 308 166 Z" fill="#5F3DC4" stroke="#9775FA" stroke-width="2.5"/>
+        ${
+          lightOn
+            ? `${svgPuppy({ x: 256, y: 120, scale: 1.05 })}${svgLampGlow(310, 56)}`
+            : `
+              <circle cx="246" cy="138" r="5" fill="#FFE066"/>
+              <circle cx="266" cy="138" r="5" fill="#FFE066"/>
+              <circle cx="246" cy="138" r="2" fill="#2B2A4C"/>
+              <circle cx="266" cy="138" r="2" fill="#2B2A4C"/>
+            `
+        }
+      </svg>
+    `;
+  }
+
+  // Momento 1 (por defecto): Gatito mirando tronco con ojos -> pollito
   return `
-    <svg viewBox="0 0 360 210" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Gatito Koté en un lugar oscuro">
+    <svg viewBox="0 0 360 210" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Gatito en la oscuridad mirando un tronco con ojos que resultan ser un pollito">
       <rect width="360" height="210" rx="18" fill="${lightOn ? '#3B2F63' : '#1B1933'}"/>
       ${
         lightOn
-          ? `<circle cx="180" cy="118" r="92" fill="#FFE066" opacity="0.22"/><circle cx="180" cy="118" r="56" fill="#FFF3BF" opacity="0.24"/>`
-          : `<circle cx="180" cy="122" r="70" fill="#5F3DC4" opacity="0.22"/>`
+          ? `<circle cx="252" cy="130" r="78" fill="#FFE066" opacity="0.24"/>`
+          : `<circle cx="118" cy="122" r="64" fill="#5F3DC4" opacity="0.2"/>`
       }
-      <path d="M52 34 A16 16 0 1 0 68 54 A12 12 0 1 1 52 34 Z" fill="#FFE066" opacity="0.8"/>
-      <circle cx="96" cy="40" r="2.2" fill="#FFFFFF" opacity="0.7"/>
-      <circle cx="290" cy="36" r="2.5" fill="#FFFFFF" opacity="0.7"/>
-      <circle cx="316" cy="64" r="2" fill="#FFFFFF" opacity="0.6"/>
-      <path d="M0 170 Q90 152 180 166 Q270 150 360 170 L360 210 L0 210 Z" fill="${lightOn ? '#2D244D' : '#121024'}"/>
+      <path d="M46 34 A15 15 0 1 0 60 52 A11 11 0 1 1 46 34 Z" fill="#FFE066" opacity="0.82"/>
+      <circle cx="92" cy="38" r="2" fill="#FFFFFF" opacity="0.7"/>
+      <circle cx="294" cy="34" r="2.2" fill="#FFFFFF" opacity="0.7"/>
+      <path d="M0 166 Q90 152 180 164 Q270 152 360 166 L360 210 L0 210 Z" fill="${lightOn ? '#2D244D' : '#121024'}"/>
 
-      <g transform="translate(180 124)">
-        <path d="M30 22 Q54 6 46 -12" fill="none" stroke="#CED4DA" stroke-width="8" stroke-linecap="round"/>
-        <ellipse cx="0" cy="24" rx="34" ry="26" fill="#DEE2E6" stroke="#868E96" stroke-width="2.5"/>
-        <polygon points="-26,-16 -32,-44 -6,-28" fill="#DEE2E6" stroke="#868E96" stroke-width="2.5" stroke-linejoin="round"/>
-        <polygon points="26,-16 32,-44 6,-28" fill="#DEE2E6" stroke="#868E96" stroke-width="2.5" stroke-linejoin="round"/>
-        <polygon points="-22,-20 -26,-36 -11,-27" fill="#FFC9C9"/>
-        <polygon points="22,-20 26,-36 11,-27" fill="#FFC9C9"/>
-        <circle cx="0" cy="-10" r="28" fill="#F1F3F5" stroke="#868E96" stroke-width="2.5"/>
-        <circle cx="-10" cy="-12" r="7.5" fill="#FFFFFF" stroke="#2B2A4C" stroke-width="2.2"/>
-        <circle cx="10" cy="-12" r="7.5" fill="#FFFFFF" stroke="#2B2A4C" stroke-width="2.2"/>
-        <circle cx="-10" cy="-12" r="3.8" fill="#2B2A4C"/>
-        <circle cx="10" cy="-12" r="3.8" fill="#2B2A4C"/>
-        <circle cx="-12" cy="-14" r="1.4" fill="#FFFFFF"/>
-        <circle cx="8" cy="-14" r="1.4" fill="#FFFFFF"/>
-        <polygon points="0,-4 -4,0 4,0" fill="#FF8787"/>
+      <!-- Gatito -->
+      <g transform="translate(114 124)">
+        <path d="M-26 22 Q-48 8 -40 -10" fill="none" stroke="#CED4DA" stroke-width="7" stroke-linecap="round"/>
+        <ellipse cx="0" cy="24" rx="28" ry="22" fill="#DEE2E6" stroke="#868E96" stroke-width="2.4"/>
+        <polygon points="-22,-16 -28,-40 -5,-26" fill="#DEE2E6" stroke="#868E96" stroke-width="2.2" stroke-linejoin="round"/>
+        <polygon points="22,-16 28,-40 5,-26" fill="#DEE2E6" stroke="#868E96" stroke-width="2.2" stroke-linejoin="round"/>
+        <circle cx="0" cy="-8" r="24" fill="#F1F3F5" stroke="#868E96" stroke-width="2.4"/>
+        <circle cx="-9" cy="-10" r="6.5" fill="#FFFFFF" stroke="#2B2A4C" stroke-width="2"/>
+        <circle cx="9" cy="-10" r="6.5" fill="#FFFFFF" stroke="#2B2A4C" stroke-width="2"/>
+        <circle cx="-9" cy="-10" r="3" fill="#2B2A4C"/>
+        <circle cx="9" cy="-10" r="3" fill="#2B2A4C"/>
+        <polygon points="0,-3 -3.5,1 3.5,1" fill="#FF8787"/>
         ${
           lightOn
-            ? `<path d="M-7 6 Q0 12 7 6" fill="none" stroke="#2B2A4C" stroke-width="2.5" stroke-linecap="round"/>`
-            : `<path d="M-8 9 Q-4 5 0 9 T8 9" fill="none" stroke="#2B2A4C" stroke-width="2.5" stroke-linecap="round"/>`
+            ? `<path d="M-6 7 Q0 12 6 7" fill="none" stroke="#2B2A4C" stroke-width="2.4" stroke-linecap="round"/>`
+            : `<path d="M-7 9 Q-3.5 5 0 9 T7 9" fill="none" stroke="#2B2A4C" stroke-width="2.4" stroke-linecap="round"/>`
         }
-        <path d="M-22 -4 L-36 -7 M-22 2 L-36 4 M22 -4 L36 -7 M22 2 L36 4" stroke="#868E96" stroke-width="2" stroke-linecap="round"/>
       </g>
 
-      ${songPlaying ? svgMusicNote(280, 92, '#D0BFFF') : ''}
-      ${lightOn ? svgLampGlow(292, 82) : ''}
+      <!-- Tronco hueco en la oscuridad -->
+      <rect x="210" y="106" width="96" height="62" rx="18" fill="#5C4033" stroke="#3E2723" stroke-width="3"/>
+      <ellipse cx="256" cy="138" rx="26" ry="20" fill="#18121E"/>
+
+      ${
+        lightOn
+          ? `
+            <!-- Pollito revelado -->
+            <g transform="translate(256 136)">
+              <circle cx="0" cy="4" r="15" fill="#FFD43B" stroke="#D99B00" stroke-width="2"/>
+              <circle cx="-5" cy="1" r="2.2" fill="#2B2A4C"/>
+              <circle cx="5" cy="1" r="2.2" fill="#2B2A4C"/>
+              <polygon points="0,4 -4,9 4,9" fill="#FF922B"/>
+            </g>
+            ${svgLampGlow(304, 62)}
+          `
+          : `
+            <circle cx="246" cy="136" r="5" fill="#FFE066"/>
+            <circle cx="266" cy="136" r="5" fill="#FFE066"/>
+            <circle cx="246" cy="136" r="2" fill="#2B2A4C"/>
+            <circle cx="266" cy="136" r="2" fill="#2B2A4C"/>
+          `
+      }
+
+      ${songPlaying ? svgMusicNote(182, 60, '#D0BFFF') : ''}
     </svg>
   `;
 }
 
-function renderStormRoomFirstScene({ avatarId = 'nino', validated = false }) {
+function renderStormRoomFirstScene({ validated = false }) {
   const lampOn = validated;
 
   return `
@@ -438,7 +611,7 @@ function renderStormRoomFirstScene({ avatarId = 'nino', validated = false }) {
       <line x1="210" y1="68" x2="322" y2="68" stroke="#9775FA" stroke-width="3"/>
       <ellipse cx="250" cy="42" rx="20" ry="10" fill="#495057"/>
       <ellipse cx="272" cy="44" rx="18" ry="9" fill="#495057"/>
-      <polygon points="264,46 254,68 266,68 258,90 278,62 266,62" fill="#FFE066" opacity="0.88"/>
+      <polygon class="storm-lightning" points="264,46 254,68 266,68 258,90 278,62 266,62" fill="#FFE066" opacity="0.92"/>
       <line x1="226" y1="54" x2="220" y2="70" stroke="#74C0FC" stroke-width="2.5" stroke-linecap="round"/>
       <line x1="242" y1="76" x2="236" y2="92" stroke="#74C0FC" stroke-width="2.5" stroke-linecap="round"/>
       <line x1="296" y1="50" x2="290" y2="66" stroke="#74C0FC" stroke-width="2.5" stroke-linecap="round"/>
@@ -455,7 +628,6 @@ function renderStormRoomFirstScene({ avatarId = 'nino', validated = false }) {
       ${renderCharacterHead({
         x: 138,
         y: 112,
-        avatarId,
         mood: lampOn ? 'happy' : 'scared',
         scale: 0.94,
       })}
@@ -468,7 +640,7 @@ function renderStormRoomFirstScene({ avatarId = 'nino', validated = false }) {
 
 function renderTrashDisgustScene({ validated = false }) {
   return `
-    <svg viewBox="0 0 360 210" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Niño en el parque tapándose la nariz ante basura acumulada">
+    <svg viewBox="0 0 360 210" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Alan en la calle tapándose la nariz ante basura acumulada, malos olores y mosquitos">
       <rect width="360" height="210" rx="18" fill="#EBFBEE"/>
       <rect x="0" y="148" width="360" height="62" fill="#D8F5A2"/>
       <path d="M0 164 L360 164 L360 210 L0 210 Z" fill="#E9ECEF"/>
@@ -477,168 +649,194 @@ function renderTrashDisgustScene({ validated = false }) {
       <circle cx="36" cy="76" r="26" fill="#69DB7C"/>
 
       ${renderCharacterHead({
-        x: 114,
+        x: 110,
         y: 102,
-        avatarId: 'nino',
         mood: validated ? 'happy' : 'disgusted',
       })}
       ${
         validated
-          ? `${svgShield(72, 54)}${svgSparkle(158, 56, 10, '#51CF66')}`
-          : `<circle cx="114" cy="107" r="7.5" fill="#FFD8B8" stroke="#E0A97B" stroke-width="2"/>`
+          ? `${svgShield(68, 54)}${svgSparkle(154, 56, 10, '#51CF66')}`
+          : `<circle cx="110" cy="107" r="7.5" fill="#FFD8B8" stroke="#E0A97B" stroke-width="2"/>`
       }
 
-      <rect x="228" y="108" width="52" height="58" rx="8" fill="#868E96" stroke="#495057" stroke-width="3"/>
-      <ellipse cx="254" cy="108" rx="30" ry="7" fill="#ADB5BD" stroke="#495057" stroke-width="2.5"/>
+      <rect x="226" y="108" width="52" height="58" rx="8" fill="#868E96" stroke="#495057" stroke-width="3"/>
+      <ellipse cx="252" cy="108" rx="30" ry="7" fill="#ADB5BD" stroke="#495057" stroke-width="2.5"/>
       <circle cx="294" cy="154" r="22" fill="#495057"/>
-      <circle cx="212" cy="158" r="18" fill="#343A40"/>
+      <circle cx="210" cy="158" r="18" fill="#343A40"/>
       <path d="M276 172 Q290 160 308 172 Q292 178 276 172 Z" fill="#FFD43B" stroke="#D99B00" stroke-width="2"/>
 
-      <path d="M236 92 Q226 76 238 60 Q248 48 238 36" fill="none" stroke="#51CF66" stroke-width="4" stroke-linecap="round" opacity="${validated ? '0.35' : '0.9'}"/>
-      <path d="M264 88 Q254 70 268 54 Q278 42 268 30" fill="none" stroke="#40C057" stroke-width="4" stroke-linecap="round" opacity="${validated ? '0.35' : '0.9'}"/>
-      <path d="M292 114 Q284 96 296 80" fill="none" stroke="#8CE99A" stroke-width="3.5" stroke-linecap="round" opacity="${validated ? '0.35' : '0.9'}"/>
+      <!-- Ondas de mal olor -->
+      <path d="M234 92 Q224 76 236 60 Q246 48 236 36" fill="none" stroke="#51CF66" stroke-width="4" stroke-linecap="round" opacity="${validated ? '0.3' : '0.9'}"/>
+      <path d="M262 88 Q252 70 266 54 Q276 42 266 30" fill="none" stroke="#40C057" stroke-width="4" stroke-linecap="round" opacity="${validated ? '0.3' : '0.9'}"/>
+      <path d="M292 114 Q284 96 296 80" fill="none" stroke="#8CE99A" stroke-width="3.5" stroke-linecap="round" opacity="${validated ? '0.3' : '0.9'}"/>
+
+      <!-- Mosquitos zumbando alrededor de la basura -->
+      <g opacity="${validated ? '0.25' : '1'}">
+        ${svgMosquito(210, 74, 1)}
+        ${svgMosquito(252, 56, -1)}
+        ${svgMosquito(294, 68, 1)}
+        ${svgMosquito(312, 114, -1)}
+        ${svgMosquito(198, 116, 1)}
+      </g>
     </svg>
   `;
 }
 
-function renderSyrupDisgustScene({ avatarId = 'nino', validated = false }) {
+function renderSyrupDisgustScene({ validated = false, sceneMeta = {} }) {
+  const recoiling = Boolean(sceneMeta.recoilActive) && !validated;
+
   return `
-    <svg viewBox="0 0 360 210" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Protagonista en casa probando un jarabe de sabor desagradable">
+    <svg viewBox="0 0 360 210" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Comedor en casa con cuchara de jarabe acercándose y reacción de rechazo">
       <rect width="360" height="210" rx="18" fill="${validated ? '#EBFBEE' : '#FFF9EC'}"/>
-      <rect x="26" y="24" width="90" height="60" rx="10" fill="#E7F5FF" stroke="#A5D8FF" stroke-width="3"/>
-      <circle cx="56" cy="48" r="12" fill="#FFE066"/>
+      <rect x="26" y="22" width="88" height="58" rx="10" fill="#E7F5FF" stroke="#A5D8FF" stroke-width="3"/>
+      <circle cx="56" cy="46" r="11" fill="#FFE066"/>
 
-      ${renderCharacterHead({
-        x: 156,
-        y: 94,
-        avatarId,
-        mood: validated ? 'happy' : 'disgusted',
-      })}
-
-      <rect x="34" y="152" width="292" height="52" rx="14" fill="#FFE8CC" stroke="#E0A97B" stroke-width="3"/>
-
-      <rect x="236" y="106" width="34" height="50" rx="8" fill="#51CF66" stroke="#2B8A3E" stroke-width="2.5"/>
-      <rect x="242" y="96" width="22" height="10" rx="3" fill="#FFFFFF" stroke="#2B8A3E" stroke-width="2"/>
-      <rect x="242" y="122" width="22" height="16" rx="3" fill="#FFFFFF"/>
-      <text x="247" y="135" font-size="11" font-weight="800" fill="#2B8A3E">Rx</text>
-
-      <line x1="184" y1="138" x2="226" y2="128" stroke="#ADB5BD" stroke-width="5" stroke-linecap="round"/>
-      <ellipse cx="182" cy="139" rx="11" ry="6" fill="#51CF66" stroke="#2B8A3E" stroke-width="2"/>
-
-      <g opacity="${validated ? '1' : '0.45'}">
-        <polygon points="82,118 112,118 106,158 88,158" fill="#D0EBFF" stroke="#339AF0" stroke-width="2.5"/>
-        <polygon points="85,130 109,130 106,156 88,156" fill="#74C0FC"/>
+      <!-- Protagonista en la mesa del comedor (se aparta con movimiento de rechazo) -->
+      <g class="${recoiling ? 'svg-recoil-left' : ''}">
+        ${renderCharacterHead({
+          x: recoiling ? 136 : 152,
+          y: 94,
+          mood: validated ? 'happy' : 'disgusted',
+        })}
       </g>
 
-      ${validated ? `${svgWaterDrop(96, 94)}${svgSparkle(212, 66, 10, '#51CF66')}` : ''}
+      <!-- Mesa del comedor -->
+      <rect x="34" y="152" width="292" height="52" rx="14" fill="#FFE8CC" stroke="#E0A97B" stroke-width="3"/>
+
+      <!-- Frasco de jarabe -->
+      <rect x="252" y="106" width="34" height="50" rx="8" fill="#51CF66" stroke="#2B8A3E" stroke-width="2.5"/>
+      <rect x="258" y="96" width="22" height="10" rx="3" fill="#FFFFFF" stroke="#2B8A3E" stroke-width="2"/>
+      <rect x="258" y="122" width="22" height="16" rx="3" fill="#FFFFFF"/>
+      <text x="263" y="135" font-size="11" font-weight="800" fill="#2B8A3E">Rx</text>
+
+      <!-- Cuchara con jarabe acercandose -->
+      <g class="${!validated ? 'svg-spoon-approach' : ''}">
+        <line x1="184" y1="126" x2="240" y2="118" stroke="#ADB5BD" stroke-width="5.5" stroke-linecap="round"/>
+        <ellipse cx="180" cy="127" rx="13" ry="7" fill="#51CF66" stroke="#2B8A3E" stroke-width="2.2"/>
+      </g>
+
+      <!-- Vaso de agua fresca para volver a la calma -->
+      <g opacity="${validated ? '1' : '0.45'}">
+        <polygon points="74,118 104,118 98,158 80,158" fill="#D0EBFF" stroke="#339AF0" stroke-width="2.5"/>
+        <polygon points="77,130 101,130 98,156 80,156" fill="#74C0FC"/>
+      </g>
+
+      ${validated ? `${svgWaterDrop(88, 94)}${svgSparkle(212, 66, 10, '#51CF66')}` : ''}
     </svg>
   `;
 }
 
-function renderBlocksAngerScene({ validated = false, sceneMeta = {}, showHotspots = false }) {
+function renderParkMomStormScene({ validated = false, sceneMeta = {}, showHotspots = false }) {
   const found = sceneMeta.foundClues || {};
 
   return `
-    <svg viewBox="0 0 360 210" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Niño con su torre de bloques caída y una chispa de ira">
-      <rect width="360" height="210" rx="18" fill="${validated ? '#FFF9EC' : '#FFF0F0'}"/>
-      <rect x="0" y="156" width="360" height="54" fill="#FFE8CC"/>
+    <svg viewBox="0 0 360 210" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Niño en el parque con nube de tormenta cuando su mamá le pide volver a casa">
+      <!-- Parque -->
+      <rect width="360" height="210" rx="18" fill="${validated ? '#E7F5FF' : '#FFF0F0'}"/>
+      <rect x="0" y="148" width="360" height="62" fill="#8CE99A"/>
+      <path d="M0 166 Q180 152 360 170 L360 210 L0 210 Z" fill="#F3D9B1"/>
 
+      <!-- Arbol y resbaladilla del parque -->
+      <rect x="28" y="88" width="12" height="62" rx="4" fill="#A86B3E"/>
+      <circle cx="34" cy="74" r="24" fill="#51CF66"/>
+      <path d="M180 148 L194 106 L220 148" fill="none" stroke="#FF922B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+
+      <!-- Nube oscura de tormenta o sol tranquilo -->
+      ${
+        validated
+          ? `<circle cx="116" cy="36" r="18" fill="#FFD43B"/>${svgWind(156, 36, '#4DABF7')}`
+          : svgStormCloud({ x: 116, y: 30, scale: 1.04 })
+      }
+
+      <!-- Niño molesto en el parque -->
       ${renderCharacterHead({
-        x: 118,
-        y: 96,
-        avatarId: 'nino',
+        x: 116,
+        y: 100,
         mood: validated ? 'happy' : 'angry',
       })}
+      <circle cx="116" cy="140" r="8" fill="${validated ? '#51CF66' : '#FF6B6B'}" opacity="0.85"/>
+      <circle cx="84" cy="144" r="9" fill="#FFD8B8" stroke="${validated ? '#E0A97B' : '#C92A2A'}" stroke-width="2.4"/>
+      <circle cx="148" cy="144" r="9" fill="#FFD8B8" stroke="${validated ? '#E0A97B' : '#C92A2A'}" stroke-width="2.4"/>
 
-      <circle cx="118" cy="138" r="9" fill="${validated ? '#51CF66' : '#FF6B6B'}" opacity="0.85"/>
-
-      <g transform="translate(174 72)">
-        <polygon
-          points="0,-20 6,-6 20,-4 9,5 13,18 0,10 -13,18 -9,5 -20,-4 -6,-6"
-          fill="${validated ? '#FFE066' : '#FF6B6B'}"
-          stroke="${validated ? '#F59F00' : '#C92A2A'}"
-          stroke-width="2.5"
-        />
-      </g>
-
-      <g transform="translate(226 144)">
-        <rect x="0" y="0" width="34" height="26" rx="5" fill="#4DABF7" stroke="#1971C2" stroke-width="2.5"/>
-        <rect x="42" y="4" width="34" height="26" rx="5" fill="#FFD43B" stroke="#D99B00" stroke-width="2.5" transform="rotate(14 58 16)"/>
-        <rect x="18" y="-28" width="34" height="26" rx="5" fill="#51CF66" stroke="#2B8A3E" stroke-width="2.5" transform="rotate(-24 34 -15)"/>
-        <rect x="74" y="-12" width="30" height="24" rx="5" fill="#FF922B" stroke="#D9480F" stroke-width="2.5" transform="rotate(32 88 0)"/>
+      <!-- Mama llamandolo suavemente para volver a casa -->
+      <g transform="translate(282 92)">
+        <path d="M-24 68 C-22 30 22 30 24 68 Z" fill="#9775FA"/>
+        <circle cx="0" cy="4" r="22" fill="#5C3A21"/>
+        <circle cx="0" cy="0" r="20" fill="#FFD8B8" stroke="#E0A97B" stroke-width="2"/>
+        <path d="M-20 -2 C-18 -22 18 -22 20 -2 C12 -10 -12 -10 -20 -2 Z" fill="#5C3A21"/>
+        <circle cx="-7" cy="-1" r="2.6" fill="#2B2A4C"/>
+        <circle cx="7" cy="-1" r="2.6" fill="#2B2A4C"/>
+        <path d="M-7 8 Q0 14 7 8" fill="none" stroke="#2B2A4C" stroke-width="2.4" stroke-linecap="round"/>
       </g>
 
       ${
         showHotspots && !validated
           ? `
-            ${renderHotspotRing({ id: 'spark', cx: 174, cy: 72, r: 22, active: Boolean(found.spark), label: 'Tocar la chispa' })}
-            ${renderHotspotRing({ id: 'chest', cx: 118, cy: 138, r: 18, active: Boolean(found.chest), label: 'Tocar el pecho' })}
-            ${renderHotspotRing({ id: 'blocks', cx: 266, cy: 146, r: 26, active: Boolean(found.blocks), label: 'Tocar los bloques' })}
+            ${renderHotspotRing({ id: 'cloud', cx: 116, cy: 36, r: 22, active: Boolean(found.cloud), label: 'Tocar la nube de tormenta' })}
+            ${renderHotspotRing({ id: 'chest', cx: 116, cy: 140, r: 16, active: Boolean(found.chest), label: 'Tocar el pecho' })}
+            ${renderHotspotRing({ id: 'hands', cx: 148, cy: 144, r: 16, active: Boolean(found.hands), label: 'Tocar las manos apretadas' })}
           `
           : ''
       }
-
-      ${validated ? svgWind(174, 38, '#4DABF7') : ''}
     </svg>
   `;
 }
 
-function renderPuzzleStormAngerScene({ avatarId = 'nino', validated = false, sceneMeta = {}, showHotspots = false }) {
+function renderBlocksFallFirstScene({ validated = false, sceneMeta = {}, showHotspots = false }) {
   const found = sceneMeta.foundClues || {};
 
   return `
-    <svg viewBox="0 0 360 210" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Personaje en mesa de juegos con rompecabezas y nube de tormenta">
+    <svg viewBox="0 0 360 210" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Protagonista en primera persona frente a su torre de bloques caída con nube de tormenta">
       <rect width="360" height="210" rx="18" fill="${validated ? '#E7F5FF' : '#FFE3E3'}"/>
+      <rect x="0" y="156" width="360" height="54" fill="#FFF3BF"/>
 
+      <!-- Nube de tormenta creciendo arriba o cielo tranquilo al validar -->
+      ${
+        validated
+          ? `<circle cx="118" cy="36" r="19" fill="#FFD43B"/>${svgWind(160, 36, '#4DABF7')}`
+          : svgStormCloud({ x: 118, y: 30, scale: 1.12 })
+      }
+
+      <!-- Protagonista frustrado en primera persona -->
+      ${renderCharacterHead({
+        x: 118,
+        y: 100,
+        mood: validated ? 'happy' : 'angry',
+      })}
+
+      <!-- Puños apretados -->
+      <circle cx="84" cy="146" r="10" fill="#FFD8B8" stroke="${validated ? '#E0A97B' : '#C92A2A'}" stroke-width="2.6"/>
+      <circle cx="152" cy="146" r="10" fill="#FFD8B8" stroke="${validated ? '#E0A97B' : '#C92A2A'}" stroke-width="2.6"/>
+
+      <!-- Bloques favoritos derrumbados (o reconstruidos en calma) -->
       ${
         validated
           ? `
-            <circle cx="122" cy="36" r="20" fill="#FFD43B"/>
-            ${svgWind(164, 36, '#4DABF7')}
+            <g transform="translate(234 114)">
+              <rect x="0" y="34" width="44" height="24" rx="5" fill="#4DABF7" stroke="#1971C2" stroke-width="2.4"/>
+              <rect x="4" y="10" width="36" height="24" rx="5" fill="#FFD43B" stroke="#D99B00" stroke-width="2.4"/>
+              <rect x="10" y="-12" width="24" height="22" rx="5" fill="#51CF66" stroke="#2B8A3E" stroke-width="2.4"/>
+            </g>
           `
           : `
-            <g transform="translate(122 32)">
-              <ellipse cx="0" cy="0" rx="34" ry="14" fill="#495057"/>
-              <ellipse cx="-20" cy="4" rx="18" ry="11" fill="#495057"/>
-              <ellipse cx="22" cy="4" rx="18" ry="11" fill="#495057"/>
-              <polygon points="0,12 -8,28 2,28 -4,40 12,22 2,22" fill="#FFD43B"/>
+            <g transform="translate(216 144)">
+              <rect x="0" y="0" width="34" height="26" rx="5" fill="#4DABF7" stroke="#1971C2" stroke-width="2.5"/>
+              <rect x="42" y="4" width="34" height="26" rx="5" fill="#FFD43B" stroke="#D99B00" stroke-width="2.5" transform="rotate(14 58 16)"/>
+              <rect x="18" y="-28" width="34" height="26" rx="5" fill="#51CF66" stroke="#2B8A3E" stroke-width="2.5" transform="rotate(-24 34 -15)"/>
+              <rect x="74" y="-12" width="30" height="24" rx="5" fill="#FF922B" stroke="#D9480F" stroke-width="2.5" transform="rotate(32 88 0)"/>
             </g>
           `
       }
 
-      ${renderCharacterHead({
-        x: 122,
-        y: 102,
-        avatarId,
-        mood: validated ? 'happy' : 'angry',
-      })}
-
-      <circle cx="88" cy="148" r="10" fill="#FFD8B8" stroke="#C92A2A" stroke-width="${validated ? '1.5' : '2.8'}"/>
-      <circle cx="156" cy="148" r="10" fill="#FFD8B8" stroke="#C92A2A" stroke-width="${validated ? '1.5' : '2.8'}"/>
-
-      <rect x="28" y="156" width="304" height="48" rx="14" fill="#FFF3BF" stroke="#E0A97B" stroke-width="3"/>
-      <rect x="206" y="122" width="102" height="58" rx="8" fill="#FFFFFF" stroke="#868E96" stroke-width="2.5"/>
-      <rect x="214" y="130" width="40" height="20" rx="4" fill="#4DABF7"/>
-      <rect x="258" y="130" width="40" height="20" rx="4" fill="#51CF66"/>
-      <rect x="214" y="154" width="40" height="20" rx="4" fill="#FFD43B"/>
-      <rect
-        x="${validated ? '258' : '266'}"
-        y="${validated ? '154' : '148'}"
-        width="40"
-        height="20"
-        rx="4"
-        fill="#FF6B6B"
-        stroke="#C92A2A"
-        stroke-width="2"
-        transform="${validated ? '' : 'rotate(16 286 158)'}"
-      />
+      <!-- Tinte rojizo sutil en frustracion -->
+      ${validated ? '' : `<rect width="360" height="210" rx="18" fill="#FA5252" opacity="0.11" pointer-events="none"/>`}
 
       ${
         showHotspots && !validated
           ? `
-            ${renderHotspotRing({ id: 'brow', cx: 122, cy: 90, r: 16, active: Boolean(found.brow), label: 'Tocar el ceño fruncido' })}
-            ${renderHotspotRing({ id: 'cheeks', cx: 140, cy: 110, r: 15, active: Boolean(found.cheeks), label: 'Tocar las mejillas rojas' })}
-            ${renderHotspotRing({ id: 'fists', cx: 156, cy: 148, r: 16, active: Boolean(found.fists), label: 'Tocar los puños apretados' })}
+            ${renderHotspotRing({ id: 'brow', cx: 118, cy: 88, r: 16, active: Boolean(found.brow), label: 'Tocar el ceño fruncido' })}
+            ${renderHotspotRing({ id: 'cheeks', cx: 136, cy: 108, r: 15, active: Boolean(found.cheeks), label: 'Tocar las mejillas rojas' })}
+            ${renderHotspotRing({ id: 'fists', cx: 152, cy: 146, r: 16, active: Boolean(found.fists), label: 'Tocar los puños apretados' })}
           `
           : ''
       }
@@ -646,48 +844,52 @@ function renderPuzzleStormAngerScene({ avatarId = 'nino', validated = false, sce
   `;
 }
 
-function renderGenericScene({ activity, avatarId = 'nino', zoneColor = '#FFD43B' }) {
+function renderGenericScene({ activity, zoneColor = '#FFD43B' }) {
   const isFirst = activity.perspective === 'first';
   return `
     <svg viewBox="0 0 360 210" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${activity.title}">
       <rect width="360" height="210" rx="18" fill="#FFFFFF"/>
       <circle cx="180" cy="105" r="76" fill="${zoneColor}" opacity="0.22"/>
-      ${isFirst ? renderCharacterHead({ x: 180, y: 104, avatarId, mood: 'happy' }) : svgStar(180, 105, 34, zoneColor)}
+      ${isFirst ? renderCharacterHead({ x: 180, y: 104, mood: 'happy' }) : svgStar(180, 105, 34, zoneColor)}
     </svg>
   `;
 }
 
-export function renderActivitySceneSvg({ activity, avatarId, phase, zoneColor, sceneMeta = {} }) {
+export function renderActivitySceneSvg({ activity, phase, zoneColor, sceneMeta = {} }) {
   const validated = phase === 'validated' || phase === 'closing';
   const showHotspots = phase === 'development';
   const sceneKey = activity.scene.visualKey;
 
   switch (sceneKey) {
     case 'birthday_third':
-      return renderBirthdayScene({ avatarId: 'nino', isFirstPerson: false, validated });
+      return renderBirthdayScene({ isFirstPerson: false, validated });
     case 'birthday_first':
-      return renderBirthdayScene({ avatarId, isFirstPerson: true, validated });
+      return renderBirthdayScene({ isFirstPerson: true, validated });
     case 'milkmaid_third':
       return renderMilkmaidScene({ validated });
     case 'park_fall_first':
-      return renderParkFallScene({ avatarId, validated });
+      return renderParkFallScene({ validated });
     case 'circus_magic_third':
       return renderCircusMagicScene({ validated, sceneMeta });
-    case 'magic_hat_first':
-      return renderMagicHatFirstScene({ avatarId, validated, sceneMeta });
-    case 'kote_dark_third':
-      return renderKoteDarkScene({ validated, sceneMeta });
+    case 'puppy_boxes_first':
+      return renderPuppyBoxesFirstScene({ validated, sceneMeta, showHotspots });
+    case 'darkness_three_moments':
+      return renderDarknessStageScene({
+        stageIndex: Number(sceneMeta.stageIndex || 0),
+        validated: Boolean(sceneMeta.stageValidated) || validated,
+        sceneMeta,
+      });
     case 'storm_room_first':
-      return renderStormRoomFirstScene({ avatarId, validated });
+      return renderStormRoomFirstScene({ validated });
     case 'trash_disgust_third':
       return renderTrashDisgustScene({ validated });
     case 'syrup_disgust_first':
-      return renderSyrupDisgustScene({ avatarId, validated });
-    case 'blocks_anger_third':
-      return renderBlocksAngerScene({ validated, sceneMeta, showHotspots });
-    case 'puzzle_storm_anger':
-      return renderPuzzleStormAngerScene({ avatarId, validated, sceneMeta, showHotspots });
+      return renderSyrupDisgustScene({ validated, sceneMeta });
+    case 'park_mom_storm_third':
+      return renderParkMomStormScene({ validated, sceneMeta, showHotspots });
+    case 'blocks_fall_first':
+      return renderBlocksFallFirstScene({ validated, sceneMeta, showHotspots });
     default:
-      return renderGenericScene({ activity, avatarId, zoneColor });
+      return renderGenericScene({ activity, zoneColor });
   }
 }

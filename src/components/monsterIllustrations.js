@@ -1,3 +1,5 @@
+import { ASSETS_CONFIG } from '../data/assetsConfig.js';
+
 const MONSTER_SVGS = {
   alegria: `
     <svg viewBox="0 0 100 100" aria-hidden="true">
@@ -67,43 +69,23 @@ const MONSTER_SVGS = {
   `,
 };
 
-const AVATAR_SVGS = {
-  nino: `
-    <svg viewBox="0 0 120 120" aria-hidden="true">
-      <circle cx="60" cy="60" r="56" fill="#D0EBFF" />
-      <path d="M26 112 C28 86 92 86 94 112 Z" fill="#339AF0" />
-      <circle cx="60" cy="58" r="28" fill="#FFD8B8" stroke="#E0A97B" stroke-width="2.5" />
-      <path d="M32 54 C32 28 88 28 88 54 C80 42 42 42 32 54 Z" fill="#4A342E" />
-      <circle cx="49" cy="58" r="3.6" fill="#2B2A4C" />
-      <circle cx="71" cy="58" r="3.6" fill="#2B2A4C" />
-      <circle cx="42" cy="66" r="4.2" fill="#FFA8A8" opacity="0.55" />
-      <circle cx="78" cy="66" r="4.2" fill="#FFA8A8" opacity="0.55" />
-      <path d="M49 69 Q60 79 71 69" fill="none" stroke="#2B2A4C" stroke-width="3.6" stroke-linecap="round" />
-    </svg>
-  `,
-  nina: `
-    <svg viewBox="0 0 120 120" aria-hidden="true">
-      <circle cx="60" cy="60" r="56" fill="#FFE3EC" />
-      <circle cx="29" cy="52" r="13" fill="#5C3A21" />
-      <circle cx="91" cy="52" r="13" fill="#5C3A21" />
-      <circle cx="34" cy="45" r="4.5" fill="#FF6B6B" />
-      <circle cx="86" cy="45" r="4.5" fill="#FF6B6B" />
-      <path d="M26 112 C28 86 92 86 94 112 Z" fill="#F06595" />
-      <circle cx="60" cy="58" r="28" fill="#FFD8B8" stroke="#E0A97B" stroke-width="2.5" />
-      <path d="M32 55 C32 28 88 28 88 55 C76 42 44 42 32 55 Z" fill="#5C3A21" />
-      <circle cx="49" cy="58" r="3.6" fill="#2B2A4C" />
-      <circle cx="71" cy="58" r="3.6" fill="#2B2A4C" />
-      <circle cx="42" cy="66" r="4.2" fill="#FFA8A8" opacity="0.55" />
-      <circle cx="78" cy="66" r="4.2" fill="#FFA8A8" opacity="0.55" />
-      <path d="M49 69 Q60 79 71 69" fill="none" stroke="#2B2A4C" stroke-width="3.6" stroke-linecap="round" />
-    </svg>
-  `,
-};
-
 export function getMonsterSvg(emotionId) {
   return MONSTER_SVGS[emotionId] || MONSTER_SVGS.alegria;
 }
 
-export function getAvatarSvg(avatarId) {
-  return AVATAR_SVGS[avatarId] || AVATAR_SVGS.nino;
+export function renderMonsterVisual(emotionId, altText = '') {
+  const safeId = MONSTER_SVGS[emotionId] ? emotionId : 'alegria';
+  const imgSrc = ASSETS_CONFIG.images.monsters[safeId];
+  if (!imgSrc) {
+    return `<span class="monster-sprite monster-sprite--${safeId}">${getMonsterSvg(safeId)}</span>`;
+  }
+  return `
+    <img
+      src="${imgSrc}"
+      alt="${altText || safeId}"
+      draggable="false"
+      decoding="async"
+      class="monster-sprite monster-sprite--${safeId}"
+    />
+  `;
 }

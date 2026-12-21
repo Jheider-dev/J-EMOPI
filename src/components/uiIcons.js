@@ -29,6 +29,7 @@ const ICONS = {
   cheeks: `<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8" cy="13.5" r="2.2" fill="#FA5252"/><circle cx="16" cy="13.5" r="2.2" fill="#FA5252"/>`,
   browAngry: `<path d="M5 8.5l5.5 2.5m8.5-2.5L13.5 11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="8.5" cy="14" r="1.6" fill="currentColor"/><circle cx="15.5" cy="14" r="1.6" fill="currentColor"/>`,
   fist: `<rect x="6" y="8" width="12" height="10" rx="4" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M9 8v4m3-4v4m3-4v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>`,
+  giftBox: `<rect x="4" y="9" width="16" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 9h18M12 9v11M12 9C10 6 7 5.5 7 7.5S10 9 12 9Zm0 0c2-3 5-3.5 5-1.5S14 9 12 9Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>`,
 };
 
 export function uiIcon(name, className = '', size = 20) {

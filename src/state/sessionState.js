@@ -1,7 +1,6 @@
 const STORAGE_KEY = 'emopi_session_v1';
 
 const defaultState = {
-  avatar: null,
   completedActivities: [],
   introSeen: false,
   soundEnabled: true,
@@ -14,15 +13,25 @@ function loadPersistedState() {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return { ...defaultState };
     const parsed = JSON.parse(raw);
-    return {
+    const cleaned = {
       ...defaultState,
-      avatar: parsed.avatar === 'nino' || parsed.avatar === 'nina' ? parsed.avatar : null,
       completedActivities: Array.isArray(parsed.completedActivities)
         ? parsed.completedActivities.filter((id) => Number.isInteger(id) && id >= 1 && id <= 12)
         : [],
       introSeen: Boolean(parsed.introSeen),
       soundEnabled: typeof parsed.soundEnabled === 'boolean' ? parsed.soundEnabled : true,
     };
+    if ('avatar' in parsed) {
+      window.localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({
+          completedActivities: cleaned.completedActivities,
+          introSeen: cleaned.introSeen,
+          soundEnabled: cleaned.soundEnabled,
+        })
+      );
+    }
+    return cleaned;
   } catch {
     return { ...defaultState };
   }
@@ -37,7 +46,6 @@ class SessionState {
   persist() {
     try {
       const payload = {
-        avatar: this.state.avatar,
         completedActivities: this.state.completedActivities,
         introSeen: this.state.introSeen,
         soundEnabled: this.state.soundEnabled,
@@ -68,13 +76,6 @@ class SessionState {
   setScreen(screenName, activityId = null) {
     this.state.currentScreen = screenName;
     this.state.currentActivityId = activityId;
-    this.emit();
-  }
-
-  setAvatar(avatarId) {
-    if (avatarId !== 'nino' && avatarId !== 'nina') return;
-    this.state.avatar = avatarId;
-    this.persist();
     this.emit();
   }
 
@@ -118,7 +119,6 @@ class SessionState {
   }
 
   resetSession() {
-    this.state.avatar = null;
     this.state.completedActivities = [];
     this.state.introSeen = false;
     this.persist();

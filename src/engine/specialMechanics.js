@@ -4,62 +4,78 @@ import { uiIcon } from '../components/uiIcons.js';
 import { bindSafeTap } from '../utils/touchGuard.js';
 
 const SURPRISE_FACE_PARTS = [
-  { id: 'eyes', icon: 'eyesWide', label: 'Ojos abiertos' },
-  { id: 'brows', icon: 'browsUp', label: 'Cejas arriba' },
-  { id: 'mouth', icon: 'mouthOpen', label: 'Boca en O' },
-];
-
-const SURPRISE_SELF_GESTURES = [
-  { id: 'eyes', icon: 'eyesWide', label: 'Ojos abiertos' },
-  { id: 'mouth', icon: 'mouthOpen', label: 'Boca abierta' },
-  { id: 'hands', icon: 'handsUp', label: 'Manos arriba' },
-];
-
-const ANGER_SPARK_CLUES = [
   {
-    id: 'spark',
-    icon: 'spark',
-    label: 'La chispa',
-    audioSrc: ASSETS_CONFIG.audio.voices.act11Clues.spark,
-    clueText: 'La ira se siente como una chispita caliente cuando algo no sale como esperábamos.',
+    id: 'eyes',
+    icon: 'eyesWide',
+    gestureSrc: ASSETS_CONFIG.images.gestures.ojosAbiertos,
+    label: 'Ojos abiertos',
+  },
+  {
+    id: 'brows',
+    icon: 'browsUp',
+    gestureSrc: ASSETS_CONFIG.images.gestures.cejasArriba,
+    label: 'Cejas arriba',
+  },
+  {
+    id: 'mouth',
+    icon: 'mouthOpen',
+    gestureSrc: ASSETS_CONFIG.images.gestures.bocaEnO,
+    label: 'Boca en O',
+  },
+];
+
+const PUPPY_BOXES = [
+  { id: 'red', label: 'Caja roja', color: '#FF6B6B' },
+  { id: 'blue', label: 'Caja azul', color: '#4DABF7' },
+  { id: 'yellow', label: 'Caja amarilla', color: '#FFD43B' },
+];
+
+const ANGER_PARK_CLUES = [
+  {
+    id: 'cloud',
+    icon: 'cloudStorm',
+    label: 'La nube',
+    audioSrc: ASSETS_CONFIG.audio.voices.act11Clues.cloud,
+    clueText: 'Cuando algo nos molesta mucho, parece que creciera una nube oscura de tormenta.',
   },
   {
     id: 'chest',
     icon: 'heart',
     label: 'El pecho',
     audioSrc: ASSETS_CONFIG.audio.voices.act11Clues.chest,
-    clueText: 'El pecho late rápido y se siente tensión, pero respirar despacito ayuda a calmarlo.',
+    clueText: 'Sentir ira es normal y hace latir rápido el pecho, pero respirar ayuda a enfriarlo.',
   },
   {
-    id: 'blocks',
-    icon: 'blocks',
-    label: 'Los bloques',
-    audioSrc: ASSETS_CONFIG.audio.voices.act11Clues.blocks,
-    clueText: 'Golpear o romper no arregla la torre; podemos pedir ayuda y volver a construir.',
+    id: 'hands',
+    icon: 'fist',
+    label: 'Las manos',
+    audioSrc: ASSETS_CONFIG.audio.voices.act11Clues.hands,
+    clueText: 'Golpear o romper cosas no ayuda; podemos hablar con calma con mamá o papá.',
   },
 ];
 
-const ANGER_STORM_CLUES = [
+const ANGER_BLOCKS_CLUES = [
   {
     id: 'cheeks',
     icon: 'cheeks',
     label: 'Mejillas',
     audioSrc: ASSETS_CONFIG.audio.voices.act12Clues.cheeks,
-    clueText: 'Las mejillas se ponen rojas y calientes cuando empieza la tormenta de la ira.',
+    clueText: 'Las mejillas se ponen rojas y calientes cuando se cae nuestra torre favorita.',
   },
   {
     id: 'brow',
     icon: 'browAngry',
+    gestureSrc: ASSETS_CONFIG.images.gestures.fruncirElCeno,
     label: 'Ceño',
     audioSrc: ASSETS_CONFIG.audio.voices.act12Clues.brow,
-    clueText: 'El ceño se frunce cuando una pieza del rompecabezas no encaja y nos frustramos.',
+    clueText: 'El ceño se frunce cuando sentimos frustración y enojo.',
   },
   {
     id: 'fists',
     icon: 'fist',
     label: 'Puños',
     audioSrc: ASSETS_CONFIG.audio.voices.act12Clues.fists,
-    clueText: 'Los puños se aprietan fuerte; abrir las manitos y respirar calma la tormenta.',
+    clueText: 'Los puños se aprietan fuerte; soltar las manos y respirar calma la tormenta.',
   },
 ];
 
@@ -89,8 +105,15 @@ function createSurpriseFaceBuilderHandler() {
                     data-gesture-part="${part.id}"
                     aria-pressed="${isOn}"
                   >
-                    <span class="gesture-btn__icon" aria-hidden="true">${uiIcon(isOn ? 'check' : part.icon)}</span>
+                    <span class="gesture-btn__icon ${part.gestureSrc ? 'gesture-btn__icon--img' : ''}" aria-hidden="true">
+                      ${
+                        part.gestureSrc
+                          ? `<img class="gesture-img" src="${part.gestureSrc}" alt="" draggable="false" decoding="async" />`
+                          : uiIcon(isOn ? 'check' : part.icon)
+                      }
+                    </span>
                     <span>${part.label}</span>
+                    ${isOn ? `<span class="gesture-btn__check" aria-hidden="true">${uiIcon('check', '', 11)}</span>` : ''}
                   </button>
                 `;
               }).join('')}
@@ -140,33 +163,50 @@ function createSurpriseFaceBuilderHandler() {
   };
 }
 
-function createSurpriseGesturePickHandler() {
-  let selectedGesture = '';
+function createSurprisePuppyBoxHandler() {
+  let openedBox = '';
+  let renderFn = null;
+
+  function openBox(boxId, { engine, audioManager }) {
+    const chosen = PUPPY_BOXES.find((b) => b.id === boxId);
+    if (!chosen) return;
+    openedBox = chosen.id;
+    audioManager.playSfx('bark');
+    engine.clearFeedback();
+    engine.updateSceneMeta({ openedBox });
+    if (typeof renderFn === 'function') renderFn();
+
+    audioManager.playVoice({
+      src: ASSETS_CONFIG.audio.voices.act06PuppyFound,
+      label: `¡Guau, guau! Abriste la ${chosen.label.toLowerCase()} y salió un perrito sorpresa. Ahora elige la emoción abajo.`,
+      durationMs: 2600,
+    });
+  }
 
   return {
     renderSlot({ container, engine, audioManager }) {
-      selectedGesture = '';
-      engine.updateSceneMeta({ selectedGesture });
+      openedBox = '';
+      engine.updateSceneMeta({ openedBox });
 
-      const render = () => {
+      renderFn = () => {
         container.innerHTML = `
-          <section class="special-mechanic-slot special-mechanic-slot--interactive" aria-label="Elige tu gesto de sorpresa">
+          <section class="special-mechanic-slot special-mechanic-slot--interactive" aria-label="Abrir una caja de colores">
             <div class="special-mechanic-head">
-              <span class="special-mechanic-slot__title">¿Qué gesto hiciste tú?</span>
-              <span class="special-mechanic-slot__tag">${selectedGesture ? 'Listo' : 'Elige 1'}</span>
+              <span class="special-mechanic-slot__title">${openedBox ? '¡Descubriste al perrito sorpresa!' : 'Toca una caja de colores para abrirla'}</span>
+              <span class="special-mechanic-slot__tag">${openedBox ? 'Abierta' : '3 cajas'}</span>
             </div>
             <div class="gesture-grid">
-              ${SURPRISE_SELF_GESTURES.map((item) => {
-                const isSelected = selectedGesture === item.id;
+              ${PUPPY_BOXES.map((box) => {
+                const isOpen = openedBox === box.id;
                 return `
                   <button
                     type="button"
-                    class="gesture-btn ${isSelected ? 'is-active' : ''}"
-                    data-self-gesture="${item.id}"
-                    aria-pressed="${isSelected}"
+                    class="gesture-btn ${isOpen ? 'is-active' : ''}"
+                    data-box-id="${box.id}"
+                    aria-pressed="${isOpen}"
                   >
-                    <span class="gesture-btn__icon" aria-hidden="true">${uiIcon(isSelected ? 'check' : item.icon)}</span>
-                    <span>${item.label}</span>
+                    <span class="gesture-btn__icon" style="color: ${isOpen ? '#2B2A4C' : box.color};" aria-hidden="true">${uiIcon(isOpen ? 'check' : 'giftBox')}</span>
+                    <span>${box.label}</span>
                   </button>
                 `;
               }).join('')}
@@ -174,40 +214,33 @@ function createSurpriseGesturePickHandler() {
           </section>
         `;
 
-        container.querySelectorAll('[data-self-gesture]').forEach((btn) => {
+        container.querySelectorAll('[data-box-id]').forEach((btn) => {
           bindSafeTap(btn, () => {
-            selectedGesture = btn.dataset.selfGesture || '';
-            const chosen = SURPRISE_SELF_GESTURES.find((g) => g.id === selectedGesture);
-            audioManager.playSfx('magic');
-            engine.clearFeedback();
-            engine.updateSceneMeta({ selectedGesture });
-            render();
-            if (chosen) {
-              audioManager.playVoice({
-                src: `${ASSETS_CONFIG.audio.voices.act06GesturePrefix}${chosen.id}.mp3`,
-                label: `¡Genial! Hiciste: ${chosen.label}. Ahora elige la emoción abajo.`,
-                durationMs: 2100,
-              });
-            }
-          }, { cooldownMs: 160 });
+            openBox(btn.dataset.boxId, { engine, audioManager });
+          }, { cooldownMs: 180 });
         });
       };
 
-      render();
+      renderFn();
+    },
+
+    onSceneHotspotTap(hotspotId, ctx) {
+      openBox(hotspotId, ctx);
     },
 
     beforeEvaluate() {
-      if (!selectedGesture) {
+      if (!openedBox) {
         return {
           allow: false,
-          message: 'Primero elige arriba con qué gesto te identificaste cuando salió el conejo.',
+          message: 'Primero toca una de las 3 cajas de colores para descubrir la sorpresa.',
         };
       }
       return { allow: true };
     },
 
     onDestroy() {
-      selectedGesture = '';
+      openedBox = '';
+      renderFn = null;
     },
   };
 }
@@ -262,8 +295,15 @@ function createClueExplorerHandler({ clues, title, incompleteMessage, ariaLabel 
                       data-clue-id="${clue.id}"
                       aria-pressed="${isFound}"
                     >
-                      <span class="gesture-btn__icon" aria-hidden="true">${uiIcon(isFound ? 'check' : clue.icon)}</span>
+                      <span class="gesture-btn__icon ${clue.gestureSrc ? 'gesture-btn__icon--img' : ''}" aria-hidden="true">
+                        ${
+                          clue.gestureSrc
+                            ? `<img class="gesture-img" src="${clue.gestureSrc}" alt="" draggable="false" decoding="async" />`
+                            : uiIcon(isFound ? 'check' : clue.icon)
+                        }
+                      </span>
                       <span>${clue.label}</span>
+                      ${isFound ? `<span class="gesture-btn__check" aria-hidden="true">${uiIcon('check', '', 11)}</span>` : ''}
                     </button>
                   `;
                 })
@@ -308,23 +348,23 @@ function createClueExplorerHandler({ clues, title, incompleteMessage, ariaLabel 
 
 export function registerAllSpecialMechanics() {
   ActivityEngine.registerSpecialMechanic('surprise_face_builder', createSurpriseFaceBuilderHandler());
-  ActivityEngine.registerSpecialMechanic('surprise_gesture_pick', createSurpriseGesturePickHandler());
+  ActivityEngine.registerSpecialMechanic('surprise_puppy_box', createSurprisePuppyBoxHandler());
   ActivityEngine.registerSpecialMechanic(
-    'anger_spark_clues',
+    'anger_park_storm_clues',
     createClueExplorerHandler({
-      clues: ANGER_SPARK_CLUES,
-      title: 'Toca las 3 pistas (o tócalas en la escena)',
-      incompleteMessage: 'Primero toca las 3 pistas: La chispa, El pecho y Los bloques.',
-      ariaLabel: 'Pistas interactivas de la ira',
+      clues: ANGER_PARK_CLUES,
+      title: 'Toca las 3 señales de la tormenta',
+      incompleteMessage: 'Primero toca las 3 señales: La nube, El pecho y Las manos.',
+      ariaLabel: 'Señales de tormenta en el parque',
     })
   );
   ActivityEngine.registerSpecialMechanic(
-    'anger_storm_clues',
+    'anger_blocks_first_clues',
     createClueExplorerHandler({
-      clues: ANGER_STORM_CLUES,
+      clues: ANGER_BLOCKS_CLUES,
       title: 'Toca las 3 señales iluminadas',
-      incompleteMessage: 'Primero toca las 3 pistas iluminadas: Mejillas, Ceño y Puños.',
-      ariaLabel: 'Señales de tormenta en el personaje',
+      incompleteMessage: 'Primero toca las 3 señales: Mejillas, Ceño y Puños.',
+      ariaLabel: 'Señales de frustración al caer los bloques',
     })
   );
 }

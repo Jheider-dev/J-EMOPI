@@ -49,16 +49,43 @@ img {
 
 .real-media-video {
   width: 100%;
-  height: 100%;
+  height: auto;
   max-width: 100%;
   max-height: 100%;
+  display: block;
   border-radius: var(--radius-sm);
   object-fit: contain;
-  background: #141226;
+  background: transparent;
 }
 
-body:not(.is-demo-mode) .asset-placeholder-tag {
-  display: none;
+.real-media-video--loop {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  background: transparent;
+  pointer-events: none;
+}
+
+.asset-placeholder-tag {
+  display: none !important;
+}
+
+body.is-reduced-motion .monster-sprite,
+body.is-reduced-motion .map-trail-dash,
+body.is-reduced-motion .path-node__halo,
+body.is-reduced-motion .welcome-cta,
+body.is-reduced-motion .svg-spoon-approach,
+body.is-reduced-motion .audio-pill-waves span {
+  animation: none !important;
+}
+
+body.is-reduced-motion .cta-attention-ready {
+  animation: none !important;
+  box-shadow:
+    0 0 0 4px var(--cta-ring, rgba(255, 212, 59, 0.85)),
+    var(--shadow-button);
 }
 
 h1,

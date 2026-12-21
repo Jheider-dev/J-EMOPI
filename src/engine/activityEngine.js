@@ -1,10 +1,11 @@
 import { getEmotionById } from '../data/emotions.js';
+import { appConfig } from '../data/appConfig.js';
 import { ASSETS_CONFIG } from '../data/assetsConfig.js';
 import { audioManager } from '../services/audioManager.js';
-import { hydrateImageSlot, mountVideoSlot } from '../services/mediaLoader.js';
+import { hydrateImageSlot, isIntroVideoSrc, mountVideoSlot } from '../services/mediaLoader.js';
 import { sessionState } from '../state/sessionState.js';
 import { createEmotionBar } from '../components/emotionBar.js';
-import { getAvatarSvg, getMonsterSvg } from '../components/monsterIllustrations.js';
+import { renderMonsterVisual } from '../components/monsterIllustrations.js';
 import { renderActivitySceneSvg } from '../components/sceneIllustrations.js';
 import { uiIcon } from '../components/uiIcons.js';
 import { bindSafeTap } from '../utils/touchGuard.js';
@@ -25,28 +26,89 @@ export class ActivityEngine {
     this.onNextActivity = onNextActivity;
 
     this.phase = 'intro';
+    this.stageIndex = 0;
     this.attempts = 0;
     this.destroyed = false;
+    this.introVideoCompleted = false;
     this.sceneMeta = {};
     this.emotionBar = null;
     this.activeMechanic = null;
     this.videoCleanup = null;
+    this.activeVideoEl = null;
+    this.activeVideoIsIntro = false;
+    this.videoSoundBtn = null;
+    this.hasLoadedVideo = false;
+    this.effectTimer = null;
+    this.isCtaAttentionActive = false;
+    this.ctaAttentionToken = 0;
+    this.ctaFallbackTimer = null;
+  }
+
+  getCurrentStage() {
+    if (!Array.isArray(this.activity.stages) || this.activity.stages.length === 0) {
+      return null;
+    }
+    return this.activity.stages[this.stageIndex] || this.activity.stages[0];
+  }
+
+  getInitialPhase() {
+    return this.activity.skipIntroPhase ? 'development' : 'intro';
   }
 
   mount() {
-    const tracks = Object.values(this.activity.audio || {});
-    if (this.activity.introMedia && this.activity.introMedia.voiceSrc) {
-      tracks.push(this.activity.introMedia.voiceSrc);
-    }
-    audioManager.preloadAudio(tracks);
-    this.setPhase('intro');
+    this.setPhase(this.getInitialPhase());
   }
 
   restart() {
     if (this.destroyed) return;
+    this.stageIndex = 0;
     this.attempts = 0;
+    this.introVideoCompleted = false;
     this.sceneMeta = {};
-    this.setPhase('intro');
+    this.setPhase(this.getInitialPhase());
+  }
+
+  resolveSceneVideoConfig() {
+    if (this.phase === 'intro') {
+      const introSrc = this.activity.scene.introVideoPath || '';
+      const mainSrc = this.activity.scene.videoPath || '';
+      if (introSrc && !this.introVideoCompleted) {
+        return {
+          src: introSrc,
+          isIntro: true,
+          loop: false,
+          nextMainSrc: mainSrc,
+        };
+      }
+      if (mainSrc) {
+        const introByName = isIntroVideoSrc(mainSrc);
+        return {
+          src: mainSrc,
+          isIntro: introByName,
+          loop: !introByName,
+          nextMainSrc: '',
+        };
+      }
+      return { src: '', isIntro: false, loop: false, nextMainSrc: '' };
+    }
+
+    if (this.phase === 'development' || this.phase === 'validated') {
+      const stage = this.getCurrentStage();
+      const stageVideo = stage && stage.videoPath ? stage.videoPath : '';
+      const mainVideo = stageVideo || this.activity.scene.videoPath || '';
+      if (!mainVideo) {
+        return { src: '', isIntro: false, loop: false, nextMainSrc: '' };
+      }
+      const introByName = isIntroVideoSrc(mainVideo);
+      return {
+        src: mainVideo,
+        isIntro: introByName,
+        loop: !introByName,
+        nextMainSrc: '',
+      };
+    }
+
+    return { src: '', isIntro: false, loop: false, nextMainSrc: '' };
   }
 
   setPhase(nextPhase) {
@@ -54,16 +116,79 @@ export class ActivityEngine {
     this.cleanupSubcomponents();
     this.phase = nextPhase;
 
-    if (nextPhase === 'intro') {
-      this.renderIntroPhase();
-      this.playIntroAudio();
-    } else if (nextPhase === 'development') {
-      this.renderDevelopmentPhase();
-      this.playQuestionAudio();
-    } else if (nextPhase === 'closing') {
-      this.renderClosingPhase();
-      this.playClosingAudio();
+    try {
+      if (nextPhase === 'intro') {
+        this.stageIndex = 0;
+        this.sceneMeta = {};
+        const videoCfg = this.resolveSceneVideoConfig();
+        const deferForIntroVideo = Boolean(
+          videoCfg.isIntro && videoCfg.src && !audioManager.isMuted()
+        );
+        this.renderIntroPhase();
+        if (!deferForIntroVideo) {
+          if (appConfig.isAutoReadEnabled()) {
+            this.playIntroAudio();
+          } else {
+            this.trackCtaVoice(null, { expectedPhase: 'intro' });
+          }
+        }
+      } else if (nextPhase === 'development') {
+        this.introVideoCompleted = true;
+        this.sceneMeta = {
+          ...this.sceneMeta,
+          stageIndex: this.stageIndex,
+          stageValidated: false,
+        };
+        this.renderDevelopmentPhase();
+        if (appConfig.isAutoReadEnabled()) {
+          this.playQuestionAudio({ isAutoEntry: true });
+        }
+      } else if (nextPhase === 'closing') {
+        this.renderClosingPhase();
+        if (appConfig.isAutoReadEnabled()) {
+          this.playClosingAudio();
+        } else {
+          this.trackCtaVoice(null, { expectedPhase: 'closing' });
+        }
+      }
+    } catch (err) {
+      console.error('[EMOPI] Error al renderizar fase de actividad:', err);
+      this.renderErrorFallback();
     }
+  }
+
+  renderErrorFallback() {
+    if (!this.container) return;
+    this.container.innerHTML = `
+      <div class="activity-stage">
+        <section class="closing-stage" role="alert">
+          <div class="closing-body">
+            <h2>No pudimos mostrar esta actividad</h2>
+            <p>Intenta cargarla otra vez o regresa al mapa para elegir otra aventura.</p>
+          </div>
+          <div class="closing-actions">
+            <button type="button" class="btn btn-primary btn-block" data-action="retry-render">
+              ${uiIcon('repeat')}
+              <span>Reintentar</span>
+            </button>
+            <button type="button" class="btn btn-secondary btn-block" data-action="fallback-map">
+              ${uiIcon('map')}
+              <span>Mapa</span>
+            </button>
+          </div>
+        </section>
+      </div>
+    `;
+    bindSafeTap(this.container.querySelector('[data-action="retry-render"]'), () => {
+      audioManager.playSfx('tap');
+      this.restart();
+    });
+    bindSafeTap(this.container.querySelector('[data-action="fallback-map"]'), () => {
+      audioManager.playSfx('tap');
+      if (typeof this.onReturnToMap === 'function') {
+        this.onReturnToMap();
+      }
+    });
   }
 
   updateSceneMeta(partialMeta) {
@@ -71,15 +196,119 @@ export class ActivityEngine {
     this.refreshSceneCanvas();
   }
 
+  getPrimaryCtaButton() {
+    if (!this.container) return null;
+    if (this.phase === 'intro') {
+      return this.container.querySelector('[data-action="go-development"]');
+    }
+    if (this.phase === 'validated') {
+      return (
+        this.container.querySelector('[data-action="next-stage"]') ||
+        this.container.querySelector('[data-action="go-closing"]')
+      );
+    }
+    if (this.phase === 'closing') {
+      return (
+        this.container.querySelector('[data-action="continue-next"]') ||
+        this.container.querySelector('[data-action="finish-to-map"]')
+      );
+    }
+    return null;
+  }
+
+  setCtaAttention(active) {
+    this.isCtaAttentionActive = Boolean(active);
+    if (!this.container) return;
+    this.container
+      .querySelectorAll('.cta-attention-ready')
+      .forEach((btn) => btn.classList.remove('cta-attention-ready'));
+    if (this.isCtaAttentionActive) {
+      const ctaBtn = this.getPrimaryCtaButton();
+      if (ctaBtn && !ctaBtn.disabled) {
+        ctaBtn.classList.add('cta-attention-ready');
+      }
+    }
+  }
+
+  resetCtaAttention() {
+    this.ctaAttentionToken += 1;
+    if (this.ctaFallbackTimer) {
+      clearTimeout(this.ctaFallbackTimer);
+      this.ctaFallbackTimer = null;
+    }
+    this.setCtaAttention(false);
+  }
+
+  trackCtaVoice(voicePromise, { expectedPhase = this.phase } = {}) {
+    this.resetCtaAttention();
+    const token = this.ctaAttentionToken;
+
+    const activateIfCurrent = (result) => {
+      if (this.destroyed || token !== this.ctaAttentionToken || this.phase !== expectedPhase) {
+        return;
+      }
+      if (result && result.status === 'cancelled') return;
+      this.setCtaAttention(true);
+    };
+
+    if (!voicePromise || typeof voicePromise.then !== 'function') {
+      this.ctaFallbackTimer = window.setTimeout(() => {
+        this.ctaFallbackTimer = null;
+        activateIfCurrent({ status: 'fallback' });
+      }, 900);
+      return;
+    }
+
+    voicePromise
+      .then(activateIfCurrent)
+      .catch(() => {
+        this.ctaFallbackTimer = window.setTimeout(() => {
+          this.ctaFallbackTimer = null;
+          activateIfCurrent({ status: 'fallback' });
+        }, 700);
+      });
+  }
+
   clearFeedback() {
     const slot = this.container.querySelector('[data-feedback-slot]');
     if (slot) slot.innerHTML = '';
+  }
+
+  triggerSceneEffect(className, durationMs = 750) {
+    const canvas = this.container.querySelector('[data-scene-canvas]');
+    if (!canvas) return;
+    if (this.effectTimer) clearTimeout(this.effectTimer);
+    canvas.classList.remove(className);
+    void canvas.offsetWidth;
+    canvas.classList.add(className);
+    this.effectTimer = window.setTimeout(() => {
+      canvas.classList.remove(className);
+      this.effectTimer = null;
+    }, durationMs);
   }
 
   renderPhaseStepper() {
     const isIntro = this.phase === 'intro';
     const isDev = this.phase === 'development' || this.phase === 'validated';
     const isClosing = this.phase === 'closing';
+
+    if (this.activity.skipIntroPhase && Array.isArray(this.activity.stages) && this.activity.stages.length > 0) {
+      const stagePills = this.activity.stages
+        .map((s, idx) => {
+          const done = isClosing || idx < this.stageIndex || (idx === this.stageIndex && this.phase === 'validated');
+          const active = !isClosing && idx === this.stageIndex && this.phase === 'development';
+          const cls = active ? 'is-active' : done ? 'is-done' : '';
+          return `<span class="phase-pill ${cls}">M${idx + 1}</span>`;
+        })
+        .join('');
+
+      return `
+        <div class="phase-stepper" aria-label="Momentos de la actividad">
+          ${stagePills}
+          <span class="phase-pill ${isClosing ? 'is-active' : ''}">Cierre</span>
+        </div>
+      `;
+    }
 
     return `
       <div class="phase-stepper" aria-label="Etapas de la actividad">
@@ -91,24 +320,33 @@ export class ActivityEngine {
   }
 
   buildSceneCanvasContent({ showValidatedBadge = false } = {}) {
-    const { avatar } = sessionState.getState();
-    const avatarId = avatar || 'nino';
-    const svg = renderActivitySceneSvg({
-      activity: this.activity,
-      avatarId,
-      phase: this.phase,
-      zoneColor: this.zone ? this.zone.color : '#FFD43B',
-      sceneMeta: this.sceneMeta,
-    });
+    const stage = this.phase !== 'intro' ? this.getCurrentStage() : null;
+    let svg = '';
+    try {
+      svg = renderActivitySceneSvg({
+        activity: this.activity,
+        phase: this.phase,
+        zoneColor: this.zone ? this.zone.color : '#FFD43B',
+        sceneMeta: this.sceneMeta,
+      });
+    } catch (err) {
+      console.error('[EMOPI] Error en escena SVG:', err);
+      svg = `<div class="scene-svg-fallback">${this.activity.title}</div>`;
+    }
+
+    const activeSoundCue = stage ? stage.soundCue : this.activity.scene.soundCue;
+    const activeValidatedBadge = stage
+      ? stage.validatedBadge
+      : this.activity.scene.validatedBadge;
 
     const soundBurst =
-      !showValidatedBadge && this.activity.scene.soundCue
-        ? `<span class="scene-sound-burst">${this.activity.scene.soundCue}</span>`
+      !showValidatedBadge && activeSoundCue
+        ? `<span class="scene-sound-burst">${activeSoundCue}</span>`
         : '';
 
     const validatedBadge =
-      showValidatedBadge && this.activity.scene.validatedBadge
-        ? `<span class="scene-state-badge">${this.activity.scene.validatedBadge}</span>`
+      showValidatedBadge && activeValidatedBadge
+        ? `<span class="scene-state-badge">${activeValidatedBadge}</span>`
         : '';
 
     return `
@@ -120,33 +358,195 @@ export class ActivityEngine {
     `;
   }
 
+  cleanupVideoPlayer() {
+    if (this.activeVideoEl) {
+      audioManager.unregisterActiveVideo(this.activeVideoEl);
+    }
+    if (this.videoCleanup) {
+      this.videoCleanup();
+      this.videoCleanup = null;
+    }
+    this.activeVideoEl = null;
+    this.activeVideoIsIntro = false;
+    this.videoSoundBtn = null;
+    this.hasLoadedVideo = false;
+    const canvasEl = this.container.querySelector('[data-scene-canvas]');
+    if (canvasEl) {
+      canvasEl.querySelectorAll('[data-video-overlay]').forEach((el) => el.remove());
+    }
+  }
+
+  syncVideoSoundButton() {
+    if (!this.videoSoundBtn || !this.activeVideoEl) return;
+    const isMuted = this.activeVideoEl.muted || audioManager.isMuted();
+    this.videoSoundBtn.innerHTML = uiIcon(isMuted ? 'volumeOff' : 'volumeOn', '', 16);
+    this.videoSoundBtn.setAttribute(
+      'aria-label',
+      isMuted ? 'Activar sonido del video' : 'Silenciar video'
+    );
+    this.videoSoundBtn.classList.toggle('is-unmuted', !isMuted);
+  }
+
+  mountVideoOverlay({ canvasEl, video, isIntro, hasMainAfterIntro }) {
+    if (!canvasEl || !video) return;
+    canvasEl.querySelectorAll('[data-video-overlay]').forEach((el) => el.remove());
+
+    if (isIntro && hasMainAfterIntro) {
+      const badge = document.createElement('span');
+      badge.className = 'video-mode-badge';
+      badge.setAttribute('data-video-overlay', '');
+      badge.textContent = 'Introducción';
+      canvasEl.appendChild(badge);
+    }
+
+    const actions = document.createElement('div');
+    actions.className = 'video-overlay-actions';
+    actions.setAttribute('data-video-overlay', '');
+
+    const soundBtn = document.createElement('button');
+    soundBtn.type = 'button';
+    soundBtn.className = 'video-ctrl-btn';
+    this.videoSoundBtn = soundBtn;
+    this.syncVideoSoundButton();
+
+    bindSafeTap(
+      soundBtn,
+      () => {
+        if (!this.activeVideoEl || this.destroyed) return;
+        const currentlyMuted = this.activeVideoEl.muted || audioManager.isMuted();
+        if (currentlyMuted && audioManager.isMuted()) {
+          if (!sessionState.getState().soundEnabled) {
+            sessionState.toggleSound();
+          }
+          audioManager.setMuted(false);
+        }
+        const nextUserMuted = !currentlyMuted;
+        audioManager.setActiveVideoUserMuted(nextUserMuted);
+        if (!nextUserMuted) {
+          this.activeVideoEl.play().catch(() => {});
+        }
+        this.syncVideoSoundButton();
+      },
+      { cooldownMs: 180 }
+    );
+    actions.appendChild(soundBtn);
+
+    if (isIntro && hasMainAfterIntro) {
+      const skipBtn = document.createElement('button');
+      skipBtn.type = 'button';
+      skipBtn.className = 'video-skip-btn';
+      skipBtn.setAttribute('data-action', 'skip-intro-video');
+      skipBtn.innerHTML = `<span>Saltar</span>${uiIcon('arrowRight', '', 14)}`;
+      bindSafeTap(
+        skipBtn,
+        () => {
+          audioManager.playSfx('tap');
+          this.finishIntroVideo({ fromSkip: true });
+        },
+        { cooldownMs: 220 }
+      );
+      actions.appendChild(skipBtn);
+    }
+
+    canvasEl.appendChild(actions);
+  }
+
+  finishIntroVideo({ fromSkip = false, fromFallback = false } = {}) {
+    if (this.destroyed || this.introVideoCompleted) return;
+    this.introVideoCompleted = true;
+    this.cleanupVideoPlayer();
+
+    const assetHintEl = this.container.querySelector('[data-scene-asset-hint]');
+    if (assetHintEl && this.activity.scene.videoPath) {
+      assetHintEl.textContent = this.activity.scene.videoPath;
+    }
+
+    this.hydrateSceneMedia();
+
+    if (this.phase === 'intro') {
+      if (appConfig.isAutoReadEnabled() && (fromSkip || fromFallback || !audioManager.isMuted())) {
+        this.playIntroAudio();
+      } else {
+        this.trackCtaVoice(null, { expectedPhase: 'intro' });
+      }
+    }
+  }
+
   hydrateSceneMedia() {
+    const videoCfg = this.resolveSceneVideoConfig();
     const hasInteractiveSvgHotspots =
       this.phase === 'development' &&
-      (this.activity.id === 11 || this.activity.id === 12);
+      !videoCfg.src &&
+      (this.activity.id === 6 || this.activity.id === 11 || this.activity.id === 12);
     if (hasInteractiveSvgHotspots) return;
 
     const mediaEl = this.container.querySelector('[data-scene-media]');
+    const canvasEl = this.container.querySelector('[data-scene-canvas]');
+    const zoneEl = this.container.querySelector('.scene-zone');
     if (!mediaEl) return;
 
-    const videoSrc =
-      this.phase === 'intro' && this.activity.introMedia
-        ? this.activity.introMedia.videoSrc
-        : '';
+    if (videoCfg.src) {
+      this.cleanupVideoPlayer();
+      const shouldStartMuted = audioManager.isMuted();
+      const hasMainAfterIntro = Boolean(videoCfg.isIntro && videoCfg.nextMainSrc);
 
-    if (videoSrc) {
       this.videoCleanup = mountVideoSlot({
         container: mediaEl,
-        src: videoSrc,
-        poster: this.activity.scene.imagePath,
+        src: videoCfg.src,
+        autoPlay: true,
+        loopScene: videoCfg.loop,
+        isIntroVideo: videoCfg.isIntro,
+        muted: shouldStartMuted,
+        showNativeControls: false,
         onVideoPlay: () => {
-          audioManager.stopVoice();
+          this.syncVideoSoundButton();
         },
-        onReady: () => {
-          const strip = this.container.querySelector('[data-intro-media-strip]');
-          if (strip) strip.style.display = 'none';
+        onAutoplayMuted: () => {
+          audioManager.setActiveVideoUserMuted(true);
+          this.syncVideoSoundButton();
+        },
+        onVideoEnded: () => {
+          if (videoCfg.isIntro && videoCfg.nextMainSrc) {
+            this.finishIntroVideo();
+          }
+        },
+        onReady: (video) => {
+          this.hasLoadedVideo = true;
+          this.activeVideoEl = video;
+          this.activeVideoIsIntro = videoCfg.isIntro;
+          audioManager.registerActiveVideo(video, {
+            baseVolume: 1,
+            userMuted: false,
+          });
+          if (canvasEl) canvasEl.classList.add('has-real-video');
+          if (zoneEl) zoneEl.classList.add('has-real-video');
+
+          this.mountVideoOverlay({
+            canvasEl,
+            video,
+            isIntro: videoCfg.isIntro,
+            hasMainAfterIntro,
+          });
+        },
+        onFallback: () => {
+          this.hasLoadedVideo = false;
+          this.activeVideoEl = null;
+          this.activeVideoIsIntro = false;
+          if (videoCfg.isIntro && videoCfg.nextMainSrc) {
+            this.finishIntroVideo({ fromFallback: true });
+            return;
+          }
+          if (canvasEl) canvasEl.classList.remove('has-real-video');
+          if (zoneEl) zoneEl.classList.remove('has-real-video');
+          if (this.activity.scene.imagePath) {
+            hydrateImageSlot(mediaEl, this.activity.scene.imagePath, this.activity.title);
+          }
+          if (this.phase === 'intro' && videoCfg.isIntro) {
+            this.playIntroAudio();
+          }
         },
       });
+      return;
     }
 
     if (this.activity.scene.imagePath) {
@@ -186,52 +586,91 @@ export class ActivityEngine {
   refreshSceneCanvas() {
     const canvas = this.container.querySelector('[data-scene-canvas]');
     if (!canvas) return;
-    if (this.videoCleanup) {
-      this.videoCleanup();
-      this.videoCleanup = null;
+    const isStageValidated = Boolean(this.sceneMeta.stageValidated);
+    const showValidated = this.phase === 'validated' || isStageValidated;
+
+    if (this.hasLoadedVideo) {
+      const existingBadge = canvas.querySelector('.scene-state-badge');
+      const stage = this.phase !== 'intro' ? this.getCurrentStage() : null;
+      const activeValidatedBadge = stage
+        ? stage.validatedBadge
+        : this.activity.scene.validatedBadge;
+
+      if (showValidated && activeValidatedBadge && !existingBadge) {
+        const badge = document.createElement('span');
+        badge.className = 'scene-state-badge';
+        badge.textContent = activeValidatedBadge;
+        canvas.appendChild(badge);
+      }
+      return;
     }
+
+    this.cleanupVideoPlayer();
     canvas.innerHTML = this.buildSceneCanvasContent({
-      showValidatedBadge: this.phase === 'validated',
+      showValidatedBadge: showValidated,
     });
     this.hydrateSceneMedia();
     this.bindSceneHotspots();
   }
 
-  renderSceneZone({ showIntroMedia = false } = {}) {
-    const media = showIntroMedia ? this.activity.introMedia : null;
-    const mediaStrip = media
-      ? `
-        <div class="scene-media-strip" data-intro-media-strip>
-          <div class="scene-media-strip__copy">
-            <span class="scene-media-strip__title">${media.title}</span>
-            <span class="scene-media-strip__sub">${media.subtitle}</span>
-          </div>
-          <button type="button" class="scene-media-btn" data-action="play-intro-media">
-            ${uiIcon('play')}
-            <span>${media.buttonLabel}</span>
-          </button>
-        </div>
-      `
-      : '';
+  renderSceneZone() {
+    const stage = this.phase !== 'intro' ? this.getCurrentStage() : null;
+    const isAngerTint =
+      this.activity.introEffect === 'anger-tint' && this.phase !== 'validated';
+
+    const metaLabel = stage ? stage.label : this.activity.perspectiveLabel;
+    const videoCfg = this.resolveSceneVideoConfig();
+    const assetHint = videoCfg.src || this.activity.scene.videoPath || this.activity.scene.imagePath;
 
     return `
-      <section class="scene-zone" aria-label="Escena de la actividad">
+      <section class="scene-zone ${isAngerTint ? 'is-anger-tinted' : ''}" aria-label="Escena de la actividad">
         <div class="scene-zone__meta">
-          <span class="perspective-pill">${this.activity.perspectiveLabel}</span>
-          <span class="asset-placeholder-tag">${this.activity.scene.imagePath}</span>
+          <span class="perspective-pill">${metaLabel}</span>
+          <span class="asset-placeholder-tag" data-scene-asset-hint>${assetHint}</span>
         </div>
 
         <div class="scene-canvas" data-scene-canvas>
           ${this.buildSceneCanvasContent({ showValidatedBadge: this.phase === 'validated' })}
         </div>
-
-        ${mediaStrip}
       </section>
+    `;
+  }
+
+  renderIntroEmotionPreview({ hasCompactSiblings = false } = {}) {
+    const mode = this.activity.emotionPreviewMode || 'full';
+    if (mode === 'hidden') return '';
+
+    const isSilhouette = mode === 'silhouette';
+    const compactClass = hasCompactSiblings ? 'intro-emotion-preview--compact' : '';
+    const modeClass = isSilhouette ? 'intro-emotion-preview--silhouette' : 'intro-emotion-preview--full';
+    const labelText = isSilhouette ? '¿Qué emoción será?' : '';
+    const altText = isSilhouette
+      ? 'Silueta de la emoción por descubrir'
+      : this.zone
+        ? this.zone.name
+        : this.activity.emotionTarget;
+
+    return `
+      <div class="intro-emotion-preview ${modeClass} ${compactClass}" data-intro-emotion-preview>
+        <button
+          type="button"
+          class="intro-emotion-stage"
+          data-action="tap-preview-monster"
+          aria-label="${isSilhouette ? 'Silueta misteriosa de la emoción' : `Monstruo de ${altText}`}"
+        >
+          <span class="intro-emotion-aura" aria-hidden="true"></span>
+          <span class="intro-emotion-art">
+            ${renderMonsterVisual(this.activity.emotionTarget, altText)}
+          </span>
+        </button>
+        ${labelText ? `<span class="intro-emotion-caption">${labelText}</span>` : ''}
+      </div>
     `;
   }
 
   renderIntroPhase() {
     const hasPictos = Array.isArray(this.activity.rhymePictos);
+    const hasReactions = Array.isArray(this.activity.introReactions);
     const pictoClass =
       hasPictos && this.activity.rhymePictos.length >= 4
         ? 'rhyme-pictos rhyme-pictos--4'
@@ -241,27 +680,64 @@ export class ActivityEngine {
       ? `
         <div class="${pictoClass}" aria-label="Pictogramas de gestos">
           ${this.activity.rhymePictos
-            .map((item) => `<span class="rhyme-picto-chip">${item}</span>`)
+            .map((item) => {
+              const label = typeof item === 'string' ? item : item.label;
+              const gestureSrc = typeof item === 'object' && item ? item.gestureSrc : '';
+              const iconName = typeof item === 'object' && item ? item.icon : '';
+              const visual = gestureSrc
+                ? `<span class="rhyme-picto-art" aria-hidden="true"><img class="gesture-img" src="${gestureSrc}" alt="" draggable="false" decoding="async" /></span>`
+                : iconName
+                  ? `<span class="rhyme-picto-art rhyme-picto-art--icon" aria-hidden="true">${uiIcon(iconName, '', 18)}</span>`
+                  : '';
+              return `
+                <button type="button" class="rhyme-picto-chip" data-picto-chip>
+                  ${visual}
+                  <span class="rhyme-picto-label">${label}</span>
+                </button>
+              `;
+            })
             .join('')}
         </div>
       `
       : '';
 
-    this.container.innerHTML = `
-      <div class="activity-stage">
-        ${this.renderPhaseStepper()}
-        ${this.renderSceneZone({ showIntroMedia: true })}
+    const reactions = hasReactions
+      ? `
+        <div class="reaction-chips" aria-label="Reacciones de rechazo">
+          ${this.activity.introReactions
+            .map(
+              (item) => `
+                <button type="button" class="reaction-chip" data-reaction-id="${item.id}">
+                  ${item.label}
+                </button>
+              `
+            )
+            .join('')}
+        </div>
+      `
+      : '';
 
-        <section class="prompt-zone">
+    const emotionPreview = this.renderIntroEmotionPreview({
+      hasCompactSiblings: hasPictos || hasReactions,
+    });
+
+    this.container.innerHTML = `
+      <div class="activity-stage activity-stage--intro">
+        ${this.renderPhaseStepper()}
+        ${this.renderSceneZone()}
+
+        <section class="prompt-zone ${emotionPreview ? 'prompt-zone--with-preview' : ''}">
           <div class="prompt-row">
             <div class="prompt-copy">
               <p class="prompt-story">${this.activity.introText}</p>
             </div>
             <button type="button" class="btn-icon" data-action="replay-intro" aria-label="Escuchar historia">
-              ${uiIcon('volumeOn')}
+              ${uiIcon('volumeOn', '', 18)}
             </button>
           </div>
           ${pictos}
+          ${reactions}
+          ${emotionPreview}
           <button type="button" class="btn btn-primary btn-block" data-action="go-development">
             <span>${this.activity.introActionLabel || 'Responder ahora'}</span>
             ${uiIcon('arrowRight')}
@@ -272,22 +748,84 @@ export class ActivityEngine {
 
     this.hydrateSceneMedia();
 
-    const mediaBtn = this.container.querySelector('[data-action="play-intro-media"]');
-    if (mediaBtn && this.activity.introMedia) {
-      bindSafeTap(mediaBtn, () => {
-        const media = this.activity.introMedia;
-        if (media.sfx) audioManager.playSfx(media.sfx);
-        this.updateSceneMeta({ mediaPlayed: true });
-        audioManager.playVoice({
-          src: media.voiceSrc || '',
-          label: media.voiceLabel,
-          durationMs: 3600,
-        });
+    if (this.activity.introEffect === 'storm-shake') {
+      this.triggerSceneEffect('is-storm-shaking', 950);
+    }
+
+    if (hasPictos) {
+      this.container.querySelectorAll('[data-picto-chip]').forEach((chip) => {
+        bindSafeTap(
+          chip,
+          () => {
+            audioManager.playSfx('tap');
+            chip.classList.remove('is-tapped-gesture');
+            void chip.offsetWidth;
+            chip.classList.add('is-tapped-gesture');
+            window.setTimeout(() => {
+              if (!this.destroyed && chip.isConnected) {
+                chip.classList.remove('is-tapped-gesture');
+              }
+            }, 380);
+          },
+          { cooldownMs: 140 }
+        );
       });
+    }
+
+    if (Array.isArray(this.activity.introReactions)) {
+      this.container.querySelectorAll('[data-reaction-id]').forEach((chip) => {
+        bindSafeTap(
+          chip,
+          () => {
+            const reaction = this.activity.introReactions.find(
+              (r) => r.id === chip.dataset.reactionId
+            );
+            if (!reaction) return;
+            this.container
+              .querySelectorAll('.reaction-chip')
+              .forEach((el) => el.classList.remove('is-active'));
+            chip.classList.add('is-active');
+            audioManager.playSfx('yuck');
+            this.updateSceneMeta({ recoilActive: true });
+            this.triggerSceneEffect('is-recoiling', 550);
+            this.trackCtaVoice(
+              audioManager.playVoice({
+                src: reaction.src,
+                label: reaction.label,
+                durationMs: 1400,
+              }),
+              { expectedPhase: 'intro' }
+            );
+          },
+          { cooldownMs: 160 }
+        );
+      });
+    }
+
+    const previewBtn = this.container.querySelector('[data-action="tap-preview-monster"]');
+    if (previewBtn) {
+      bindSafeTap(
+        previewBtn,
+        () => {
+          audioManager.playSfx('tap');
+          previewBtn.classList.remove('is-tapped');
+          void previewBtn.offsetWidth;
+          previewBtn.classList.add('is-tapped');
+          window.setTimeout(() => {
+            if (!this.destroyed && previewBtn.isConnected) {
+              previewBtn.classList.remove('is-tapped');
+            }
+          }, 480);
+        },
+        { cooldownMs: 180 }
+      );
     }
 
     bindSafeTap(this.container.querySelector('[data-action="replay-intro"]'), () => {
       audioManager.playSfx('tap');
+      if (this.activity.introEffect === 'storm-shake') {
+        this.triggerSceneEffect('is-storm-shaking', 950);
+      }
       this.playIntroAudio();
     });
 
@@ -297,28 +835,49 @@ export class ActivityEngine {
     });
   }
 
+  scrollDevContentToBottom() {
+    const devScroll = this.container.querySelector('[data-dev-scroll]');
+    if (!devScroll) return;
+    requestAnimationFrame(() => {
+      if (this.destroyed || !devScroll.isConnected) return;
+      if (typeof devScroll.scrollTo === 'function') {
+        devScroll.scrollTo({ top: devScroll.scrollHeight, behavior: 'smooth' });
+      } else {
+        devScroll.scrollTop = devScroll.scrollHeight;
+      }
+    });
+  }
+
   renderDevelopmentPhase() {
+    const stage = this.getCurrentStage();
+    const activeQuestion = stage ? stage.question : this.activity.question;
+    const stageStory = stage ? `<p class="prompt-story">${stage.story}</p>` : '';
+
     this.container.innerHTML = `
-      <div class="activity-stage">
+      <div class="activity-stage activity-stage--dev" data-dev-stage>
         ${this.renderPhaseStepper()}
-        ${this.renderSceneZone()}
 
-        <div data-special-slot></div>
-
-        <section class="prompt-zone">
-          <div class="prompt-row">
-            <div class="prompt-copy">
-              <p class="prompt-question">${this.activity.question}</p>
+        <div class="activity-dev-scroll" data-dev-scroll>
+          ${this.renderSceneZone()}
+          <div data-special-slot></div>
+          <section class="prompt-zone">
+            <div class="prompt-row">
+              <div class="prompt-copy">
+                ${stageStory}
+                <p class="prompt-question">${activeQuestion}</p>
+              </div>
+              <button type="button" class="btn-icon" data-action="replay-question" aria-label="Escuchar pregunta">
+                ${uiIcon('volumeOn', '', 18)}
+              </button>
             </div>
-            <button type="button" class="btn-icon" data-action="replay-question" aria-label="Escuchar pregunta">
-              ${uiIcon('volumeOn')}
-            </button>
-          </div>
-          <div data-feedback-slot aria-live="polite"></div>
-          <div data-continue-slot></div>
-        </section>
+            <div data-feedback-slot aria-live="polite"></div>
+          </section>
+        </div>
 
-        <div class="emotion-bar-dock" data-emotion-bar-slot></div>
+        <div class="activity-bottom-dock" data-bottom-dock>
+          <div class="continue-dock-slot" data-continue-slot></div>
+          <div class="emotion-bar-dock" data-emotion-bar-slot></div>
+        </div>
       </div>
     `;
 
@@ -404,28 +963,47 @@ export class ActivityEngine {
   async playAfterEmotion(emotionAudioPromise, voicePayload) {
     if (emotionAudioPromise && typeof emotionAudioPromise.then === 'function') {
       const result = await emotionAudioPromise;
-      if (this.destroyed || (result && result.status === 'cancelled')) return;
+      if (this.destroyed || (result && result.status === 'cancelled')) {
+        return { status: 'cancelled' };
+      }
     }
-    if (this.destroyed) return;
-    audioManager.playVoice(voicePayload);
+    if (this.destroyed) return { status: 'cancelled' };
+    return audioManager.playVoice(voicePayload);
   }
 
   handleSuccess(emotion, emotionAudioPromise) {
+    const stage = this.getCurrentStage();
+    const hasMoreStages =
+      Array.isArray(this.activity.stages) &&
+      this.stageIndex < this.activity.stages.length - 1;
+
     this.phase = 'validated';
-    sessionState.markActivityCompleted(this.activity.id);
+    if (!hasMoreStages) {
+      sessionState.markActivityCompleted(this.activity.id);
+    }
 
     this.emotionBar.markCorrect(emotion.id);
     this.emotionBar.setDisabled(true);
 
+    const devStage = this.container.querySelector('[data-dev-stage]');
+    if (devStage) devStage.classList.add('is-validated');
+
+    const sceneZone = this.container.querySelector('.scene-zone');
+    if (sceneZone) sceneZone.classList.remove('is-anger-tinted');
+
+    this.sceneMeta = { ...this.sceneMeta, stageValidated: true };
     this.refreshSceneCanvas();
 
-    audioManager.playSfx('celebration');
-    this.playAfterEmotion(emotionAudioPromise, {
-      src: this.activity.audio.positive,
-      label: this.activity.feedback.positive,
-    });
+    audioManager.playSfx(hasMoreStages ? 'success' : 'celebration');
+    const positiveText = stage ? stage.positiveFeedback : this.activity.feedback.positive;
+    const positiveVoicePromise = appConfig.isAutoReadEnabled()
+      ? this.playAfterEmotion(emotionAudioPromise, {
+          src: this.activity.audio.positive,
+          label: positiveText,
+        })
+      : null;
 
-    this.renderFeedback('positive', '¡Muy bien!', this.activity.feedback.positive);
+    this.renderFeedback('positive', '¡Muy bien!', positiveText);
 
     if (this.activeMechanic && typeof this.activeMechanic.onSuccess === 'function') {
       this.activeMechanic.onSuccess({
@@ -437,33 +1015,57 @@ export class ActivityEngine {
 
     const continueSlot = this.container.querySelector('[data-continue-slot]');
     if (continueSlot) {
-      continueSlot.innerHTML = `
-        <button type="button" class="btn btn-success btn-block" data-action="go-closing">
-          <span>Continuar al cierre</span>
-          ${uiIcon('arrowRight')}
-        </button>
-      `;
-      bindSafeTap(continueSlot.querySelector('[data-action="go-closing"]'), () => {
-        audioManager.playSfx('tap');
-        this.setPhase('closing');
-      });
+      if (hasMoreStages) {
+        const nextNum = this.stageIndex + 2;
+        const total = this.activity.stages.length;
+        continueSlot.innerHTML = `
+          <button type="button" class="btn btn-success btn-block" data-action="next-stage">
+            <span>Continuar (Momento ${nextNum} de ${total})</span>
+            ${uiIcon('arrowRight')}
+          </button>
+        `;
+        bindSafeTap(continueSlot.querySelector('[data-action="next-stage"]'), () => {
+          audioManager.playSfx('tap');
+          this.stageIndex += 1;
+          this.setPhase('development');
+        });
+      } else {
+        continueSlot.innerHTML = `
+          <button type="button" class="btn btn-success btn-block" data-action="go-closing">
+            <span>Continuar al cierre</span>
+            ${uiIcon('arrowRight')}
+          </button>
+        `;
+        bindSafeTap(continueSlot.querySelector('[data-action="go-closing"]'), () => {
+          audioManager.playSfx('tap');
+          this.setPhase('closing');
+        });
+      }
     }
+
+    this.trackCtaVoice(positiveVoicePromise, { expectedPhase: 'validated' });
+    this.scrollDevContentToBottom();
   }
 
   handleRetry(emotion, emotionAudioPromise) {
+    const stage = this.getCurrentStage();
+    const retryText = stage ? stage.retryFeedback : this.activity.feedback.retry;
     this.emotionBar.markRetry(emotion.id);
 
     audioManager.playSfx('retry');
-    this.playAfterEmotion(emotionAudioPromise, {
-      src: this.activity.audio.retry,
-      label: this.activity.feedback.retry,
-    });
+    if (appConfig.isAutoReadEnabled()) {
+      this.playAfterEmotion(emotionAudioPromise, {
+        src: this.activity.audio.retry,
+        label: retryText,
+      });
+    }
 
     this.renderFeedback(
       'retry',
       `Tocaste ${emotion.name} · ¡Inténtalo otra vez!`,
-      this.activity.feedback.retry
+      retryText
     );
+    this.scrollDevContentToBottom();
   }
 
   renderFeedback(kind, title, text) {
@@ -472,8 +1074,8 @@ export class ActivityEngine {
 
     const icon =
       kind === 'positive'
-        ? uiIcon('star', 'ui-icon--lg ui-icon--star')
-        : uiIcon('lightbulb', 'ui-icon--lg');
+        ? `<span class="feedback-monster-mini">${renderMonsterVisual(this.activity.emotionTarget, this.zone ? this.zone.name : '')}</span>`
+        : uiIcon('lightbulb', 'ui-icon--lg', 22);
     slot.innerHTML = `
       <div class="feedback-banner feedback-banner--${kind}">
         <span class="feedback-banner__icon" aria-hidden="true">${icon}</span>
@@ -486,8 +1088,6 @@ export class ActivityEngine {
   }
 
   renderClosingPhase() {
-    const { avatar } = sessionState.getState();
-    const avatarId = avatar || 'nino';
     const hasNext = this.activity.id < 12;
     const hasBreathing = Boolean(this.activity.closingBreathing);
 
@@ -497,8 +1097,7 @@ export class ActivityEngine {
 
         <section class="closing-stage">
           <div class="closing-visual">
-            <div class="closing-visual__item" data-closing-monster>${getMonsterSvg(this.activity.emotionTarget)}</div>
-            <div class="closing-visual__item" data-closing-avatar>${getAvatarSvg(avatarId)}</div>
+            <div class="closing-visual__item closing-visual__monster">${renderMonsterVisual(this.activity.emotionTarget, this.zone ? this.zone.name : '')}</div>
           </div>
 
           <div class="closing-body">
@@ -528,39 +1127,31 @@ export class ActivityEngine {
           </div>
 
           <div class="closing-actions">
-            <button type="button" class="btn btn-success btn-block" data-action="back-to-map">
-              ${uiIcon('map')}
-              <span>Volver al mapa</span>
-            </button>
+            ${
+              hasNext
+                ? `<button type="button" class="btn btn-success btn-block" data-action="continue-next">
+                    <span>CONTINUAR</span>
+                    ${uiIcon('arrowRight')}
+                  </button>`
+                : `<button type="button" class="btn btn-success btn-block" data-action="finish-to-map">
+                    <span>Finalizar</span>
+                    ${uiIcon('check')}
+                  </button>`
+            }
             <div class="closing-actions-row">
               <button type="button" class="btn btn-secondary btn-compact" data-action="repeat-activity">
                 ${uiIcon('repeat')}
                 <span>Repetir</span>
               </button>
-              ${
-                hasNext
-                  ? `<button type="button" class="btn btn-secondary btn-compact" data-action="next-activity">
-                      <span>Siguiente (${this.activity.id + 1})</span>
-                      ${uiIcon('arrowRight')}
-                    </button>`
-                  : ''
-              }
+              <button type="button" class="btn btn-secondary btn-compact" data-action="back-to-map">
+                ${uiIcon('map')}
+                <span>Mapa</span>
+              </button>
             </div>
           </div>
         </section>
       </div>
     `;
-
-    hydrateImageSlot(
-      this.container.querySelector('[data-closing-monster]'),
-      ASSETS_CONFIG.images.monsters[this.activity.emotionTarget],
-      this.zone ? this.zone.name : ''
-    );
-    hydrateImageSlot(
-      this.container.querySelector('[data-closing-avatar]'),
-      ASSETS_CONFIG.images.avatars[avatarId],
-      avatarId
-    );
 
     if (hasBreathing) {
       let breaths = 0;
@@ -595,37 +1186,100 @@ export class ActivityEngine {
       });
     }
 
-    bindSafeTap(this.container.querySelector('[data-action="back-to-map"]'), () => {
-      audioManager.playSfx('tap');
-      if (typeof this.onReturnToMap === 'function') {
-        this.onReturnToMap();
-      }
-    });
-
-    bindSafeTap(this.container.querySelector('[data-action="repeat-activity"]'), () => {
-      audioManager.playSfx('tap');
-      this.restart();
-    });
-
-    const nextBtn = this.container.querySelector('[data-action="next-activity"]');
-    if (nextBtn) {
-      bindSafeTap(nextBtn, () => {
+    const continueBtn = this.container.querySelector('[data-action="continue-next"]');
+    if (continueBtn) {
+      bindSafeTap(continueBtn, () => {
+        this.resetCtaAttention();
+        audioManager.stopAll();
         audioManager.playSfx('tap');
         if (typeof this.onNextActivity === 'function') {
           this.onNextActivity(this.activity.id + 1);
         }
       });
     }
-  }
 
-  playIntroAudio() {
-    audioManager.playVoice({
-      src: this.activity.audio.intro,
-      label: this.activity.introText,
+    const finishBtn = this.container.querySelector('[data-action="finish-to-map"]');
+    if (finishBtn) {
+      bindSafeTap(finishBtn, () => {
+        this.resetCtaAttention();
+        audioManager.stopAll();
+        audioManager.playSfx('celebration');
+        if (typeof this.onReturnToMap === 'function') {
+          this.onReturnToMap({ preserveVoice: false });
+        }
+      });
+    }
+
+    bindSafeTap(this.container.querySelector('[data-action="repeat-activity"]'), () => {
+      this.resetCtaAttention();
+      audioManager.stopAll();
+      audioManager.playSfx('tap');
+      this.restart();
+    });
+
+    bindSafeTap(this.container.querySelector('[data-action="back-to-map"]'), () => {
+      this.resetCtaAttention();
+      audioManager.stopAll();
+      audioManager.playSfx('tap');
+      if (typeof this.onReturnToMap === 'function') {
+        this.onReturnToMap({ preserveVoice: false });
+      }
     });
   }
 
-  playQuestionAudio() {
+  replayCurrentAudio() {
+    if (this.phase === 'intro') {
+      this.playIntroAudio();
+    } else if (this.phase === 'development') {
+      this.playQuestionAudio();
+    } else if (this.phase === 'validated') {
+      const stage = this.getCurrentStage();
+      const positiveText = stage ? stage.positiveFeedback : this.activity.feedback.positive;
+      this.trackCtaVoice(
+        audioManager.playVoice({
+          src: this.activity.audio.positive,
+          label: positiveText,
+        }),
+        { expectedPhase: 'validated' }
+      );
+    } else if (this.phase === 'closing') {
+      this.playClosingAudio();
+    }
+  }
+
+  playIntroAudio() {
+    this.trackCtaVoice(
+      audioManager.playVoice({
+        src: this.activity.audio.intro,
+        label: this.activity.introText,
+      }),
+      { expectedPhase: 'intro' }
+    );
+  }
+
+  playQuestionAudio({ isAutoEntry = false } = {}) {
+    const stage = this.getCurrentStage();
+    if (stage) {
+      if (this.activity.speakQuestionOnly || stage.speakQuestionOnly) {
+        audioManager.playVoice({
+          src: stage.audioSrc || this.activity.audio.question,
+          label: stage.question,
+        });
+        return;
+      }
+      if (stage.shortCue) {
+        audioManager.playVoice({
+          src: stage.audioSrc || this.activity.audio.question,
+          label: isAutoEntry ? stage.shortCue : stage.question,
+        });
+        return;
+      }
+      audioManager.playVoice({
+        src: stage.audioSrc || this.activity.audio.question,
+        label: `${stage.story} ${stage.question}`,
+      });
+      return;
+    }
     audioManager.playVoice({
       src: this.activity.audio.question,
       label: this.activity.question,
@@ -633,18 +1287,25 @@ export class ActivityEngine {
   }
 
   playClosingAudio() {
-    audioManager.playVoice({
-      src: this.activity.audio.closing,
-      label: `${this.activity.closingMessage} ${this.activity.closingTip || ''}`.trim(),
-    });
+    this.trackCtaVoice(
+      audioManager.playVoice({
+        src: this.activity.audio.closing,
+        label: `${this.activity.closingMessage} ${this.activity.closingTip || ''}`.trim(),
+      }),
+      { expectedPhase: 'closing' }
+    );
   }
 
-  cleanupSubcomponents() {
-    audioManager.stopAll();
-    if (this.videoCleanup) {
-      this.videoCleanup();
-      this.videoCleanup = null;
+  cleanupSubcomponents({ preserveVoice = false } = {}) {
+    this.resetCtaAttention();
+    if (!preserveVoice) {
+      audioManager.stopAll();
     }
+    if (this.effectTimer) {
+      clearTimeout(this.effectTimer);
+      this.effectTimer = null;
+    }
+    this.cleanupVideoPlayer();
     if (this.emotionBar) {
       this.emotionBar.destroy();
       this.emotionBar = null;
@@ -655,8 +1316,8 @@ export class ActivityEngine {
     }
   }
 
-  destroy() {
+  destroy(options = {}) {
     this.destroyed = true;
-    this.cleanupSubcomponents();
+    this.cleanupSubcomponents(options);
   }
 }

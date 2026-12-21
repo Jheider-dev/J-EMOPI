@@ -24,6 +24,11 @@ const SYNTH_PRESETS = {
     { freq: 1046.5, dur: 0.14, delay: 0.14, type: 'triangle', gain: 0.1 },
     { freq: 1318.5, dur: 0.2, delay: 0.22, type: 'sine', gain: 0.09 },
   ],
+  bark: [
+    { freq: 440, dur: 0.08, delay: 0, type: 'triangle', gain: 0.09 },
+    { freq: 560, dur: 0.09, delay: 0.09, type: 'triangle', gain: 0.09 },
+    { freq: 470, dur: 0.08, delay: 0.24, type: 'triangle', gain: 0.08 },
+  ],
   storm: [
     { freq: 150, dur: 0.22, delay: 0, type: 'sine', gain: 0.07 },
     { freq: 120, dur: 0.28, delay: 0.18, type: 'triangle', gain: 0.06 },
@@ -43,25 +48,87 @@ const SYNTH_PRESETS = {
   ],
 };
 
+const PREFERRED_LOCALES = ['es-pe', 'es-mx', 'es-es'];
+const DUCK_VOLUME = 0.18;
+const DUCK_DOWN_MS = 160;
+const DUCK_UP_MS = 220;
+
+function clampVolume(value) {
+  const num = Number(value);
+  if (!Number.isFinite(num)) return 1;
+  return Math.max(0, Math.min(1, num));
+}
+
 class AudioManager {
   constructor() {
     this.muted = false;
     this.unlocked = false;
     this.voiceToken = 0;
     this.activeVoiceAudio = null;
+    this.activeUtterance = null;
     this.activeVoiceCancel = null;
     this.activeSfxAudios = new Set();
     this.activeOscillators = new Set();
     this.activeFallbackTimer = null;
+    this.activeVideo = null;
+    this.activeVideoBaseVolume = 1;
+    this.activeVideoUserMuted = false;
+    this.activeDuckTokens = new Set();
+    this.volumeFadeRaf = null;
     this.missingAssets = new Set();
     this.preloadedAssets = new Set();
     this.listeners = new Set();
     this.audioCtx = null;
+    this.preferredVoice = null;
     this.currentStatus = { status: 'idle', label: '', src: '' };
 
-    appConfig.subscribe(() => {
-      this.resetAssetCache();
-    });
+    this.initSpeechVoices();
+  }
+
+  initSpeechVoices() {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    const synth = window.speechSynthesis;
+
+    const pickVoice = () => {
+      const voices = synth.getVoices ? synth.getVoices() : [];
+      if (!voices.length) return;
+
+      for (const locale of PREFERRED_LOCALES) {
+        const match = voices.find((v) => v.lang && v.lang.toLowerCase() === locale);
+        if (match) {
+          this.preferredVoice = match;
+          return;
+        }
+      }
+
+      const anySpanish = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('es'));
+      this.preferredVoice = anySpanish || null;
+    };
+
+    pickVoice();
+    if (typeof synth.addEventListener === 'function') {
+      synth.addEventListener('voiceschanged', pickVoice);
+    } else if ('onvoiceschanged' in synth) {
+      synth.onvoiceschanged = pickVoice;
+    }
+  }
+
+  hasSpeechSynthesis() {
+    return (
+      typeof window !== 'undefined' &&
+      'speechSynthesis' in window &&
+      typeof window.SpeechSynthesisUtterance !== 'undefined'
+    );
+  }
+
+  cancelSpeech() {
+    if (!this.hasSpeechSynthesis()) return;
+    try {
+      window.speechSynthesis.cancel();
+    } catch {
+      // Ignora restricciones de sintesis de voz
+    }
+    this.activeUtterance = null;
   }
 
   installUnlockHook() {
@@ -98,10 +165,156 @@ class AudioManager {
     if (this.muted) {
       this.stopAll();
     }
+    this.syncActiveVideoVolume({ immediate: true });
   }
 
   isMuted() {
     return this.muted;
+  }
+
+  cancelVolumeFade() {
+    if (this.volumeFadeRaf !== null) {
+      if (typeof cancelAnimationFrame === 'function') {
+        cancelAnimationFrame(this.volumeFadeRaf);
+      } else {
+        clearTimeout(this.volumeFadeRaf);
+      }
+      this.volumeFadeRaf = null;
+    }
+  }
+
+  isVideoDucked() {
+    return this.activeDuckTokens.size > 0;
+  }
+
+  getTargetVideoVolume() {
+    if (this.muted || this.activeVideoUserMuted) return 0;
+    const base = this.activeVideoBaseVolume;
+    return this.isVideoDucked() ? Math.min(base, DUCK_VOLUME) : base;
+  }
+
+  fadeActiveVideoVolume(targetVolume, durationMs = DUCK_UP_MS) {
+    this.cancelVolumeFade();
+    const video = this.activeVideo;
+    if (!video || !video.isConnected) return;
+
+    if (this.muted || this.activeVideoUserMuted) {
+      video.muted = true;
+      video.defaultMuted = true;
+      video.setAttribute('muted', '');
+      return;
+    }
+
+    const goal = clampVolume(targetVolume);
+    video.muted = false;
+    video.defaultMuted = false;
+    video.removeAttribute('muted');
+
+    const startVol = clampVolume(video.volume);
+    if (durationMs <= 0 || Math.abs(goal - startVol) < 0.01 || typeof requestAnimationFrame !== 'function') {
+      try {
+        video.volume = goal;
+      } catch {
+        // Dispositivo sin control programatico de volumen
+      }
+      return;
+    }
+
+    const startTime = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    const step = (now) => {
+      if (this.activeVideo !== video || !video.isConnected || this.muted || this.activeVideoUserMuted) {
+        this.volumeFadeRaf = null;
+        return;
+      }
+      const elapsed = now - startTime;
+      const progress = Math.min(1, elapsed / durationMs);
+      const eased = 1 - (1 - progress) * (1 - progress);
+      try {
+        video.volume = clampVolume(startVol + (goal - startVol) * eased);
+      } catch {
+        this.volumeFadeRaf = null;
+        return;
+      }
+      if (progress < 1) {
+        this.volumeFadeRaf = requestAnimationFrame(step);
+      } else {
+        this.volumeFadeRaf = null;
+      }
+    };
+
+    this.volumeFadeRaf = requestAnimationFrame(step);
+  }
+
+  syncActiveVideoVolume({ immediate = false, durationMs } = {}) {
+    const video = this.activeVideo;
+    if (!video || !video.isConnected) return;
+
+    if (this.muted || this.activeVideoUserMuted) {
+      this.cancelVolumeFade();
+      video.muted = true;
+      video.defaultMuted = true;
+      video.setAttribute('muted', '');
+      return;
+    }
+
+    const target = this.getTargetVideoVolume();
+    const fadeMs = immediate ? 0 : (durationMs ?? (this.isVideoDucked() ? DUCK_DOWN_MS : DUCK_UP_MS));
+    this.fadeActiveVideoVolume(target, fadeMs);
+  }
+
+  registerActiveVideo(videoEl, { baseVolume = 1, userMuted = false } = {}) {
+    this.cancelVolumeFade();
+    this.activeVideo = videoEl || null;
+    this.activeVideoBaseVolume = clampVolume(baseVolume);
+    this.activeVideoUserMuted = Boolean(userMuted);
+    this.syncActiveVideoVolume({ immediate: true });
+  }
+
+  unregisterActiveVideo(videoEl = null) {
+    if (videoEl && this.activeVideo !== videoEl) return;
+    this.cancelVolumeFade();
+    this.activeVideo = null;
+    this.activeVideoUserMuted = false;
+  }
+
+  setActiveVideoBaseVolume(volume) {
+    this.activeVideoBaseVolume = clampVolume(volume);
+    this.syncActiveVideoVolume({ durationMs: DUCK_DOWN_MS });
+  }
+
+  setActiveVideoUserMuted(userMuted) {
+    this.activeVideoUserMuted = Boolean(userMuted);
+    this.syncActiveVideoVolume({ immediate: this.activeVideoUserMuted, durationMs: DUCK_DOWN_MS });
+  }
+
+  acquireDuck(token) {
+    if (token === undefined || token === null) return;
+    const wasDucked = this.isVideoDucked();
+    this.activeDuckTokens.add(token);
+    if (!wasDucked) {
+      this.syncActiveVideoVolume({ durationMs: DUCK_DOWN_MS });
+    }
+  }
+
+  releaseDuck(token) {
+    if (token === undefined || token === null) return;
+    if (!this.activeDuckTokens.delete(token)) return;
+    if (!this.isVideoDucked()) {
+      this.syncActiveVideoVolume({ durationMs: DUCK_UP_MS });
+    }
+  }
+
+  clearAllDucks({ preserveToken = null } = {}) {
+    const hadAny = this.activeDuckTokens.size > 0;
+    if (preserveToken !== null && this.activeDuckTokens.has(preserveToken)) {
+      this.activeDuckTokens.clear();
+      this.activeDuckTokens.add(preserveToken);
+      return;
+    }
+    this.activeDuckTokens.clear();
+    if (hadAny) {
+      this.syncActiveVideoVolume({ durationMs: DUCK_UP_MS });
+    }
   }
 
   resetAssetCache() {
@@ -109,8 +322,9 @@ class AudioManager {
     this.preloadedAssets.clear();
   }
 
-  preloadAudio(srcList = []) {
-    if (typeof window === 'undefined' || appConfig.isDemoMode()) return;
+  preloadAudio(srcList = [], { eager = false } = {}) {
+    if (!eager || typeof window === 'undefined') return;
+    if (!Array.isArray(srcList)) return;
     srcList.forEach((src) => {
       if (!src || this.missingAssets.has(src) || this.preloadedAssets.has(src)) return;
       this.preloadedAssets.add(src);
@@ -184,17 +398,19 @@ class AudioManager {
         osc.stop(end + 0.02);
       });
     } catch {
-      // Fallback silencioso si el contexto de audio está restringido
+      // Fallback silencioso
     }
   }
 
-  stopVoice() {
+  stopVoice({ preserveDuckToken = null } = {}) {
     this.voiceToken += 1;
 
     if (this.activeFallbackTimer) {
       clearTimeout(this.activeFallbackTimer);
       this.activeFallbackTimer = null;
     }
+
+    this.cancelSpeech();
 
     if (this.activeVoiceCancel) {
       const cancel = this.activeVoiceCancel;
@@ -213,9 +429,11 @@ class AudioManager {
         audio.removeAttribute('src');
         audio.load();
       } catch {
-        // Detención segura
+        // Detencion segura
       }
     }
+
+    this.clearAllDucks({ preserveToken: preserveDuckToken });
 
     if (this.currentStatus.status !== 'idle') {
       this.emit({ status: 'idle', label: '', src: '' });
@@ -230,7 +448,7 @@ class AudioManager {
         audio.pause();
         audio.currentTime = 0;
       } catch {
-        // Ignora errores de detención
+        // Ignora errores de detencion
       }
     });
     this.activeSfxAudios.clear();
@@ -253,6 +471,7 @@ class AudioManager {
   }
 
   simulateVoice({ label, src = '', durationMs, token, status = 'simulated' }) {
+    this.releaseDuck(token);
     const computedDuration = durationMs || Math.min(4400, Math.max(1700, label.length * 44));
     this.emit({ status, label, src });
 
@@ -281,98 +500,222 @@ class AudioManager {
     });
   }
 
-  async playVoice({ src = '', label = 'Reproduciendo audio...', durationMs } = {}) {
-    this.stopVoice();
-    const token = this.voiceToken;
-
-    if (this.muted) {
-      return this.simulateVoice({
-        label: `${label} (silenciado)`,
-        src,
-        durationMs: 1500,
-        token,
-        status: 'simulated',
-      });
-    }
-
-    if (!src || appConfig.isDemoMode() || this.missingAssets.has(src)) {
+  speakWithTTS({ label, src = '', durationMs, token }) {
+    if (!this.hasSpeechSynthesis() || !label) {
       return this.simulateVoice({ label, src, durationMs, token, status: 'simulated' });
     }
 
     return new Promise((resolve) => {
       let settled = false;
+      let started = false;
       const finish = (result) => {
         if (settled) return;
         settled = true;
+        if (this.activeFallbackTimer) {
+          clearTimeout(this.activeFallbackTimer);
+          this.activeFallbackTimer = null;
+        }
         if (this.activeVoiceCancel === cancelFn) {
           this.activeVoiceCancel = null;
         }
+        this.activeUtterance = null;
+        this.releaseDuck(token);
         resolve(result);
       };
       const cancelFn = () => finish({ status: 'cancelled' });
       this.activeVoiceCancel = cancelFn;
 
-      const audio = new Audio();
-      audio.preload = 'auto';
-      audio.src = src;
-      this.activeVoiceAudio = audio;
-
-      const handleFallback = (reason) => {
-        if (settled || this.voiceToken !== token) {
-          finish({ status: 'cancelled' });
-          return;
-        }
-        audio.onended = null;
-        audio.onerror = null;
-        if (reason === 'missing') {
-          this.missingAssets.add(src);
-        }
-        if (this.activeVoiceAudio === audio) {
-          this.activeVoiceAudio = null;
-        }
-        const nextStatus = reason === 'autoplay' ? 'blocked' : 'simulated';
-        this.simulateVoice({ label, src, durationMs, token, status: nextStatus }).then(finish);
-      };
-
-      audio.onended = () => {
-        if (settled || this.voiceToken !== token) {
-          finish({ status: 'cancelled' });
-          return;
-        }
-        audio.onended = null;
-        audio.onerror = null;
-        if (this.activeVoiceAudio === audio) {
-          this.activeVoiceAudio = null;
-        }
-        this.emit({ status: 'idle', label: '', src: '' });
-        finish({ status: 'played' });
-      };
-
-      audio.onerror = () => handleFallback('missing');
-
       try {
-        const playPromise = audio.play();
-        if (playPromise && typeof playPromise.then === 'function') {
-          playPromise
-            .then(() => {
-              if (settled || this.voiceToken !== token) {
-                audio.pause();
-                finish({ status: 'cancelled' });
-                return;
-              }
-              this.emit({ status: 'playing', label, src });
-            })
-            .catch((err) => {
-              const isAutoplayBlocked = err && err.name === 'NotAllowedError';
-              handleFallback(isAutoplayBlocked ? 'autoplay' : 'missing');
-            });
-        } else {
-          this.emit({ status: 'playing', label, src });
+        const synth = window.speechSynthesis;
+        synth.cancel();
+
+        const utterance = new window.SpeechSynthesisUtterance(label);
+        if (!this.preferredVoice) {
+          this.initSpeechVoices();
         }
+        if (this.preferredVoice) {
+          utterance.voice = this.preferredVoice;
+          utterance.lang = this.preferredVoice.lang;
+        } else {
+          utterance.lang = 'es-PE';
+        }
+        utterance.rate = appConfig.getSpeechRate();
+        utterance.pitch = 1.08;
+        utterance.volume = 1;
+        this.activeUtterance = utterance;
+
+        utterance.onstart = () => {
+          if (settled || this.voiceToken !== token) return;
+          started = true;
+          this.emit({ status: 'playing', label, src });
+        };
+
+        utterance.onend = () => {
+          if (settled || this.voiceToken !== token) {
+            finish({ status: 'cancelled' });
+            return;
+          }
+          this.emit({ status: 'idle', label: '', src: '' });
+          finish({ status: 'tts' });
+        };
+
+        utterance.onerror = (event) => {
+          if (settled || this.voiceToken !== token) {
+            finish({ status: 'cancelled' });
+            return;
+          }
+          const errCode = event && event.error;
+          if (errCode === 'canceled' || errCode === 'interrupted') {
+            finish({ status: 'cancelled' });
+            return;
+          }
+          const nextStatus = errCode === 'not-allowed' ? 'blocked' : 'simulated';
+          this.activeVoiceCancel = null;
+          this.activeUtterance = null;
+          if (this.activeFallbackTimer) {
+            clearTimeout(this.activeFallbackTimer);
+            this.activeFallbackTimer = null;
+          }
+          settled = true;
+          this.simulateVoice({ label, src, durationMs, token, status: nextStatus }).then(resolve);
+        };
+
+        this.emit({ status: 'playing', label, src });
+        synth.speak(utterance);
+
+        // Resguardo por si un navegador movil no dispara onend
+        const maxWait = Math.max(4500, label.length * 110 + 1800);
+        this.activeFallbackTimer = window.setTimeout(() => {
+          this.activeFallbackTimer = null;
+          if (settled || this.voiceToken !== token) return;
+          if (!started && synth.paused) {
+            try {
+              synth.resume();
+            } catch {
+              // Ignora
+            }
+          }
+          this.emit({ status: 'idle', label: '', src: '' });
+          finish({ status: 'tts' });
+        }, maxWait);
       } catch {
-        handleFallback('missing');
+        this.activeVoiceCancel = null;
+        settled = true;
+        this.simulateVoice({ label, src, durationMs, token, status: 'simulated' }).then(resolve);
       }
     });
+  }
+
+  async playVoice({ src = '', label = 'Reproduciendo audio...', durationMs } = {}) {
+    try {
+      const nextToken = this.voiceToken + 1;
+      const shouldDuck = !this.muted;
+      if (shouldDuck) {
+        this.acquireDuck(nextToken);
+      }
+      this.stopVoice({ preserveDuckToken: shouldDuck ? nextToken : null });
+      const token = this.voiceToken;
+
+      if (this.muted) {
+        return this.simulateVoice({
+          label: `${label} (silenciado)`,
+          src,
+          durationMs: 1500,
+          token,
+          status: 'simulated',
+        });
+      }
+
+      if (!src || this.missingAssets.has(src)) {
+        return this.speakWithTTS({ label, src, durationMs, token });
+      }
+
+      return await new Promise((resolve) => {
+        let settled = false;
+        const finish = (result) => {
+          if (settled) return;
+          settled = true;
+          if (this.activeVoiceCancel === cancelFn) {
+            this.activeVoiceCancel = null;
+          }
+          this.releaseDuck(token);
+          resolve(result);
+        };
+        const cancelFn = () => finish({ status: 'cancelled' });
+        this.activeVoiceCancel = cancelFn;
+
+        const audio = new Audio();
+        audio.preload = 'auto';
+        audio.src = src;
+        this.activeVoiceAudio = audio;
+
+        const handleFallback = (reason) => {
+          if (settled || this.voiceToken !== token) {
+            finish({ status: 'cancelled' });
+            return;
+          }
+          audio.onended = null;
+          audio.onerror = null;
+          if (reason === 'missing') {
+            this.missingAssets.add(src);
+          }
+          if (this.activeVoiceAudio === audio) {
+            this.activeVoiceAudio = null;
+          }
+          settled = true;
+          if (this.activeVoiceCancel === cancelFn) {
+            this.activeVoiceCancel = null;
+          }
+          if (reason === 'autoplay') {
+            this.simulateVoice({ label, src, durationMs, token, status: 'blocked' }).then(resolve);
+            return;
+          }
+          this.speakWithTTS({ label, src, durationMs, token }).then(resolve);
+        };
+
+        audio.onended = () => {
+          if (settled || this.voiceToken !== token) {
+            finish({ status: 'cancelled' });
+            return;
+          }
+          audio.onended = null;
+          audio.onerror = null;
+          if (this.activeVoiceAudio === audio) {
+            this.activeVoiceAudio = null;
+          }
+          this.emit({ status: 'idle', label: '', src: '' });
+          finish({ status: 'played' });
+        };
+
+        audio.onerror = () => handleFallback('missing');
+
+        try {
+          const playPromise = audio.play();
+          if (playPromise && typeof playPromise.then === 'function') {
+            playPromise
+              .then(() => {
+                if (settled || this.voiceToken !== token) {
+                  audio.pause();
+                  finish({ status: 'cancelled' });
+                  return;
+                }
+                this.emit({ status: 'playing', label, src });
+              })
+              .catch((err) => {
+                const isAutoplayBlocked = err && err.name === 'NotAllowedError';
+                handleFallback(isAutoplayBlocked ? 'autoplay' : 'missing');
+              });
+          } else {
+            this.emit({ status: 'playing', label, src });
+          }
+        } catch {
+          handleFallback('missing');
+        }
+      });
+    } catch {
+      this.clearAllDucks();
+      return { status: 'error' };
+    }
   }
 
   playEmotion(emotion, { durationMs = 850 } = {}) {
@@ -380,7 +723,7 @@ class AudioManager {
     this.playSynthTone('tap');
     return this.playVoice({
       src: emotion.audioPath,
-      label: `${emotion.name} · ${emotion.monsterName}`,
+      label: emotion.name,
       durationMs,
     });
   }
@@ -389,7 +732,7 @@ class AudioManager {
     if (this.muted) return;
     const src = customSrc || ASSETS_CONFIG.audio.sfx[name];
 
-    if (!src || appConfig.isDemoMode() || this.missingAssets.has(src)) {
+    if (!src || this.missingAssets.has(src)) {
       this.playSynthTone(name);
       return;
     }

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'emopi-core-v3';
+const CACHE_NAME = 'emopi-core-v20';
 
 const CORE_ASSETS = [
   './',
@@ -25,11 +25,22 @@ const CORE_ASSETS = [
   './src/engine/activityEngine.js',
   './src/engine/specialMechanics.js',
   './src/screens/welcomeScreen.js',
-  './src/screens/avatarScreen.js',
   './src/screens/introMonstersScreen.js',
   './src/screens/worldMapScreen.js',
   './src/screens/activityScreen.js',
   './assets/images/ui/icon-emopi.svg',
+  './assets/images/emotions/alegria.png',
+  './assets/images/emotions/tristeza.png',
+  './assets/images/emotions/sorpresa.png',
+  './assets/images/emotions/miedo.png',
+  './assets/images/emotions/asco.png',
+  './assets/images/emotions/ira.png',
+  './assets/images/gestures/ojos-abiertos.png',
+  './assets/images/gestures/cejas-arriba.png',
+  './assets/images/gestures/boca-en-o.png',
+  './assets/images/gestures/taparse-la-nariz.png',
+  './assets/images/gestures/fruncir-el-ceno.png',
+  './assets/images/gestures/sacar-la-lengua.png',
 ];
 
 self.addEventListener('install', (event) => {

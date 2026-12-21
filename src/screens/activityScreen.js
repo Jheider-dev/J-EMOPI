@@ -14,7 +14,6 @@ export function renderActivityScreen({ container, activityId, navigate }) {
   }
 
   const zone = getEmotionById(activity.zoneId);
-  const { soundEnabled } = sessionState.getState();
 
   const screen = document.createElement('div');
   screen.className = 'screen activity-screen';
@@ -27,12 +26,12 @@ export function renderActivityScreen({ container, activityId, navigate }) {
   screen.innerHTML = `
     <header class="top-bar">
       <button type="button" class="btn btn-secondary btn-compact" data-action="back-map">
-        ${uiIcon('arrowLeft')}
+        ${uiIcon('arrowLeft', '', 18)}
         <span>Mapa</span>
       </button>
       <span class="top-bar-pill">${zone ? `${zone.name} · Act. ${activity.id}` : `Act. ${activity.id}`}</span>
-      <button type="button" class="btn-icon" data-action="toggle-sound" aria-label="Activar o silenciar sonido">
-        ${uiIcon(soundEnabled ? 'volumeOn' : 'volumeOff')}
+      <button type="button" class="btn-icon" data-action="replay-header-audio" aria-label="Repetir lectura en voz alta">
+        ${uiIcon('volumeOn', '', 18)}
       </button>
     </header>
     <div class="activity-engine-root" data-engine-root></div>
@@ -43,27 +42,40 @@ export function renderActivityScreen({ container, activityId, navigate }) {
     navigate('map');
   });
 
-  const soundBtn = screen.querySelector('[data-action="toggle-sound"]');
-  bindSafeTap(soundBtn, () => {
-    const enabled = sessionState.toggleSound();
-    audioManager.setMuted(!enabled);
-    soundBtn.innerHTML = uiIcon(enabled ? 'volumeOn' : 'volumeOff');
-    if (enabled) audioManager.playSfx('tap');
-  }, { cooldownMs: 160 });
-
   container.appendChild(screen);
 
   const engineRoot = screen.querySelector('[data-engine-root]');
+  let preserveVoiceOnExit = false;
   const engine = new ActivityEngine({
     activity,
     container: engineRoot,
-    onReturnToMap: () => navigate('map'),
+    onReturnToMap: (opts = {}) => {
+      preserveVoiceOnExit = Boolean(opts.preserveVoice);
+      navigate('map', null, opts);
+    },
     onNextActivity: (nextId) => navigate('activity', nextId),
   });
-  engine.mount();
+
+  try {
+    engine.mount();
+  } catch (err) {
+    console.error('[EMOPI] Error al montar actividad:', err);
+    engine.renderErrorFallback();
+  }
+
+  bindSafeTap(screen.querySelector('[data-action="replay-header-audio"]'), () => {
+    if (!sessionState.getState().soundEnabled) {
+      sessionState.toggleSound();
+      audioManager.setMuted(false);
+    }
+    audioManager.playSfx('tap');
+    engine.replayCurrentAudio();
+  }, { cooldownMs: 180 });
 
   return () => {
-    engine.destroy();
-    audioManager.stopAll();
+    engine.destroy({ preserveVoice: preserveVoiceOnExit });
+    if (!preserveVoiceOnExit) {
+      audioManager.stopAll();
+    }
   };
 }

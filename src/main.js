@@ -5,14 +5,12 @@ import { mountAudioIndicator } from './components/audioIndicator.js';
 import { registerAllSpecialMechanics } from './engine/specialMechanics.js';
 import { installTouchPolish } from './utils/touchGuard.js';
 import { renderWelcomeScreen } from './screens/welcomeScreen.js';
-import { renderAvatarScreen } from './screens/avatarScreen.js';
 import { renderIntroMonstersScreen } from './screens/introMonstersScreen.js';
 import { renderWorldMapScreen } from './screens/worldMapScreen.js';
 import { renderActivityScreen } from './screens/activityScreen.js';
 
 const SCREEN_RENDERERS = {
   welcome: renderWelcomeScreen,
-  avatar: renderAvatarScreen,
   intro: renderIntroMonstersScreen,
   map: renderWorldMapScreen,
   activity: renderActivityScreen,
@@ -41,8 +39,9 @@ function registerServiceWorker() {
   });
 }
 
-function syncDemoBodyClass(isDemo) {
-  document.body.classList.toggle('is-demo-mode', Boolean(isDemo));
+function syncMotionPreference(settings) {
+  const softEnabled = settings ? settings.softAnimationsEnabled : appConfig.isSoftAnimationsEnabled();
+  document.body.classList.toggle('is-reduced-motion', !softEnabled);
 }
 
 function bootstrap() {
@@ -50,8 +49,8 @@ function bootstrap() {
   const screenRoot = document.getElementById('screen-root');
   const audioIndicatorRoot = document.getElementById('audio-indicator-root');
 
-  syncDemoBodyClass(appConfig.isDemoMode());
-  appConfig.subscribe(syncDemoBodyClass);
+  syncMotionPreference(appConfig.getSettings());
+  appConfig.subscribe(syncMotionPreference);
 
   installTouchPolish(appShell);
   audioManager.installUnlockHook();
@@ -62,28 +61,74 @@ function bootstrap() {
 
   let currentCleanup = null;
 
-  function navigate(screenName, activityId = null) {
+  function navigate(screenName, activityId = null, options = {}) {
     if (typeof currentCleanup === 'function') {
       currentCleanup();
       currentCleanup = null;
     }
 
-    audioManager.stopAll();
+    if (!options.preserveVoice) {
+      audioManager.stopAll();
+    }
 
     const renderer = SCREEN_RENDERERS[screenName] || renderWelcomeScreen;
     sessionState.setScreen(screenName, activityId);
 
     screenRoot.innerHTML = '';
 
-    currentCleanup = renderer({
-      container: screenRoot,
-      activityId,
-      navigate,
-    });
+    try {
+      currentCleanup = renderer({
+        container: screenRoot,
+        activityId,
+        navigate,
+      });
+    } catch (err) {
+      console.error(`[EMOPI] Error al cargar pantalla "${screenName}":`, err);
+      screenRoot.innerHTML = `
+        <div class="screen activity-screen">
+          <section class="closing-stage" role="alert" style="margin: auto;">
+            <div class="closing-body">
+              <h2>Algo salió mal al cargar esta pantalla</h2>
+              <p>Toca el botón para regresar al mapa y seguir jugando.</p>
+            </div>
+            <div class="closing-actions">
+              <button type="button" class="btn btn-primary btn-block" data-action="recover-map">
+                <span>Mapa</span>
+              </button>
+            </div>
+          </section>
+        </div>
+      `;
+      const recoverBtn = screenRoot.querySelector('[data-action="recover-map"]');
+      if (recoverBtn) {
+        recoverBtn.addEventListener('click', () => navigate('map'));
+      }
+      currentCleanup = null;
+    }
   }
 
   window.addEventListener('pagehide', () => {
+    document.querySelectorAll('video').forEach((v) => {
+      try {
+        v.pause();
+      } catch {
+        // Pausa segura
+      }
+    });
     audioManager.stopAll();
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      document.querySelectorAll('video').forEach((v) => {
+        try {
+          v.pause();
+        } catch {
+          // Pausa segura
+        }
+      });
+      audioManager.stopAll();
+    }
   });
 
   navigate('welcome');

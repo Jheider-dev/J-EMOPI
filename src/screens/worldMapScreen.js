@@ -1,54 +1,59 @@
 import { EMOTIONS, getEmotionById } from '../data/emotions.js';
-import { ASSETS_CONFIG } from '../data/assetsConfig.js';
 import { appConfig } from '../data/appConfig.js';
 import { ACTIVITIES } from '../data/activities.js';
 import { audioManager } from '../services/audioManager.js';
-import { clearMediaCache, hydrateImageSlot } from '../services/mediaLoader.js';
 import { sessionState } from '../state/sessionState.js';
-import { getAvatarSvg, getMonsterSvg } from '../components/monsterIllustrations.js';
+import { renderMonsterVisual } from '../components/monsterIllustrations.js';
 import { uiIcon } from '../components/uiIcons.js';
 import { bindSafeTap } from '../utils/touchGuard.js';
 
 const BOARD_W = 360;
-const BOARD_H = 568;
-
-const PATH_D = [
-  'M 90 50',
-  'C 150 40, 204 54, 258 62',
-  'C 326 72, 328 136, 250 146',
-  'C 198 152, 148 152, 96 158',
-  'C 32 166, 34 232, 106 240',
-  'C 158 246, 206 246, 258 252',
-  'C 326 260, 328 326, 250 334',
-  'C 198 340, 148 340, 96 346',
-  'C 32 354, 34 420, 106 428',
-  'C 158 434, 206 434, 258 440',
-  'C 326 448, 324 510, 248 518',
-  'C 196 524, 148 524, 98 526',
-].join(' ');
+const BOARD_H = 1260;
 
 const NODE_COORDS = [
-  { id: 1, x: 90, y: 50 },
-  { id: 2, x: 258, y: 62 },
-  { id: 3, x: 250, y: 146 },
-  { id: 4, x: 96, y: 158 },
-  { id: 5, x: 106, y: 240 },
-  { id: 6, x: 258, y: 252 },
-  { id: 7, x: 250, y: 334 },
-  { id: 8, x: 96, y: 346 },
-  { id: 9, x: 106, y: 428 },
-  { id: 10, x: 258, y: 440 },
-  { id: 11, x: 248, y: 518 },
-  { id: 12, x: 98, y: 526 },
+  { id: 1, x: 162, y: 1178 },
+  { id: 2, x: 238, y: 1082 },
+  { id: 3, x: 196, y: 982 },
+  { id: 4, x: 116, y: 882 },
+  { id: 5, x: 158, y: 782 },
+  { id: 6, x: 244, y: 682 },
+  { id: 7, x: 208, y: 582 },
+  { id: 8, x: 118, y: 482 },
+  { id: 9, x: 132, y: 382 },
+  { id: 10, x: 222, y: 282 },
+  { id: 11, x: 242, y: 182 },
+  { id: 12, x: 180, y: 84 },
 ];
 
+function buildSmoothVerticalPath(points) {
+  if (!points.length) return '';
+  if (points.length === 1) return `M ${points[0].x} ${points[0].y}`;
+  const segments = [`M ${points[0].x} ${points[0].y}`];
+  for (let i = 0; i < points.length - 1; i += 1) {
+    const p0 = points[Math.max(0, i - 1)];
+    const p1 = points[i];
+    const p2 = points[i + 1];
+    const p3 = points[Math.min(points.length - 1, i + 2)];
+    const cp1x = p1.x + (p2.x - p0.x) / 6;
+    const cp1y = p1.y + (p2.y - p0.y) / 6;
+    const cp2x = p2.x - (p3.x - p1.x) / 6;
+    const cp2y = p2.y - (p3.y - p1.y) / 6;
+    segments.push(
+      `C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.x} ${p2.y}`
+    );
+  }
+  return segments.join(' ');
+}
+
+const PATH_D = buildSmoothVerticalPath(NODE_COORDS);
+
 const MONSTER_ANCHORS = [
-  { emotionId: 'alegria', x: 34, y: 50 },
-  { emotionId: 'tristeza', x: 326, y: 196 },
-  { emotionId: 'sorpresa', x: 34, y: 290 },
-  { emotionId: 'miedo', x: 326, y: 384 },
-  { emotionId: 'asco', x: 34, y: 476 },
-  { emotionId: 'ira', x: 322, y: 522 },
+  { emotionId: 'alegria', x: 64, y: 1126 },
+  { emotionId: 'tristeza', x: 296, y: 926 },
+  { emotionId: 'sorpresa', x: 64, y: 726 },
+  { emotionId: 'miedo', x: 296, y: 526 },
+  { emotionId: 'asco', x: 296, y: 380 },
+  { emotionId: 'ira', x: 64, y: 148 },
 ];
 
 const NODE_PALETTE = {
@@ -81,47 +86,48 @@ function buildBoardBackdropSvg() {
     >
       <defs>
         <linearGradient id="emopiRoadGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#FFF3BF"/>
-          <stop offset="20%" stop-color="#D0EBFF"/>
-          <stop offset="40%" stop-color="#FFE8CC"/>
-          <stop offset="60%" stop-color="#E5DBFF"/>
-          <stop offset="80%" stop-color="#D3F9D8"/>
-          <stop offset="100%" stop-color="#FFE3E3"/>
+          <stop offset="0%" stop-color="#FFE3E3"/>
+          <stop offset="20%" stop-color="#D3F9D8"/>
+          <stop offset="40%" stop-color="#E5DBFF"/>
+          <stop offset="60%" stop-color="#FFE8CC"/>
+          <stop offset="80%" stop-color="#D0EBFF"/>
+          <stop offset="100%" stop-color="#FFF3BF"/>
         </linearGradient>
         <linearGradient id="emopiDashGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#D99B00"/>
-          <stop offset="20%" stop-color="#1971C2"/>
-          <stop offset="40%" stop-color="#D9480F"/>
-          <stop offset="60%" stop-color="#5F3DC4"/>
-          <stop offset="80%" stop-color="#2B8A3E"/>
-          <stop offset="100%" stop-color="#C92A2A"/>
+          <stop offset="0%" stop-color="#C92A2A"/>
+          <stop offset="20%" stop-color="#2B8A3E"/>
+          <stop offset="40%" stop-color="#5F3DC4"/>
+          <stop offset="60%" stop-color="#D9480F"/>
+          <stop offset="80%" stop-color="#1971C2"/>
+          <stop offset="100%" stop-color="#D99B00"/>
         </linearGradient>
       </defs>
 
-      <!-- Ambientes suaves de las 6 zonas -->
-      <ellipse cx="180" cy="56" rx="164" ry="44" fill="#FFF6CC" opacity="0.72"/>
-      <ellipse cx="180" cy="150" rx="164" ry="44" fill="#E7F5FF" opacity="0.72"/>
-      <ellipse cx="180" cy="244" rx="164" ry="44" fill="#FFF0DB" opacity="0.72"/>
-      <ellipse cx="180" cy="338" rx="164" ry="44" fill="#F3F0FF" opacity="0.72"/>
-      <ellipse cx="180" cy="432" rx="164" ry="44" fill="#EBFBEE" opacity="0.72"/>
-      <ellipse cx="180" cy="522" rx="164" ry="40" fill="#FFE3E3" opacity="0.72"/>
+      <!-- Ambientes suaves de las 6 zonas (de abajo hacia arriba: 1 Alegría -> 12 Ira) -->
+      <ellipse cx="180" cy="134" rx="164" ry="88" fill="#FFE3E3" opacity="0.68"/>
+      <ellipse cx="180" cy="332" rx="164" ry="88" fill="#EBFBEE" opacity="0.7"/>
+      <ellipse cx="180" cy="532" rx="164" ry="88" fill="#F3F0FF" opacity="0.72"/>
+      <ellipse cx="180" cy="732" rx="164" ry="88" fill="#FFF0DB" opacity="0.72"/>
+      <ellipse cx="180" cy="932" rx="164" ry="88" fill="#E7F5FF" opacity="0.72"/>
+      <ellipse cx="180" cy="1132" rx="164" ry="92" fill="#FFF6CC" opacity="0.74"/>
 
       <!-- Detalles decorativos vectoriales discretos -->
-      <circle cx="176" cy="100" r="5" fill="#FFD43B" opacity="0.45"/>
-      <circle cx="192" cy="196" r="4.5" fill="#4DABF7" opacity="0.45"/>
-      <circle cx="172" cy="292" r="5" fill="#FF922B" opacity="0.45"/>
-      <circle cx="190" cy="386" r="4.5" fill="#9775FA" opacity="0.45"/>
-      <circle cx="176" cy="478" r="5" fill="#51CF66" opacity="0.45"/>
+      <circle cx="294" cy="236" r="5" fill="#FF6B6B" opacity="0.45"/>
+      <circle cx="62" cy="432" r="5" fill="#51CF66" opacity="0.45"/>
+      <circle cx="298" cy="632" r="4.5" fill="#9775FA" opacity="0.45"/>
+      <circle cx="62" cy="832" r="5" fill="#FF922B" opacity="0.45"/>
+      <circle cx="298" cy="1032" r="4.5" fill="#4DABF7" opacity="0.45"/>
+      <circle cx="68" cy="1214" r="5" fill="#FFD43B" opacity="0.5"/>
 
       <!-- Sombra del camino -->
       <path
         d="${PATH_D}"
         fill="none"
         stroke="rgba(43, 42, 76, 0.10)"
-        stroke-width="34"
+        stroke-width="38"
         stroke-linecap="round"
         stroke-linejoin="round"
-        transform="translate(0 5)"
+        transform="translate(0 6)"
       />
 
       <!-- Borde blanco del sendero -->
@@ -129,7 +135,7 @@ function buildBoardBackdropSvg() {
         d="${PATH_D}"
         fill="none"
         stroke="#FFFFFF"
-        stroke-width="30"
+        stroke-width="34"
         stroke-linecap="round"
         stroke-linejoin="round"
       />
@@ -140,7 +146,7 @@ function buildBoardBackdropSvg() {
         d="${PATH_D}"
         fill="none"
         stroke="url(#emopiRoadGrad)"
-        stroke-width="22"
+        stroke-width="25"
         stroke-linecap="round"
         stroke-linejoin="round"
       />
@@ -151,10 +157,10 @@ function buildBoardBackdropSvg() {
         d="${PATH_D}"
         fill="none"
         stroke="url(#emopiDashGrad)"
-        stroke-width="3.6"
+        stroke-width="4"
         stroke-linecap="round"
-        stroke-dasharray="7 11"
-        opacity="0.65"
+        stroke-dasharray="8 12"
+        opacity="0.68"
       />
     </svg>
   `;
@@ -197,7 +203,7 @@ function renderPathNode({ id, x, y }, nextActivityId) {
       "
       aria-label="Actividad ${id}, ${emotion ? emotion.name : ''}: ${activity.title} (${ariaStatus})"
     >
-      ${isNext ? '<span class="path-node__halo" aria-hidden="true"></span>' : ''}
+      ${isNext ? '<span class="path-node__halo" aria-hidden="true"></span><span class="path-node__now" aria-hidden="true">Ahora</span>' : ''}
       <span class="path-node__num">${id}</span>
       ${done ? `<span class="path-node__check" aria-hidden="true">${uiIcon('check', '', 11)}</span>` : ''}
     </button>
@@ -213,11 +219,11 @@ function renderMonsterAnchor({ emotionId, x, y }) {
       type="button"
       class="path-monster"
       data-zone-monster="${emotion.id}"
-      style="left: ${toPercent(x, BOARD_W)}; top: ${toPercent(y, BOARD_H)}; --monster-soft: ${emotion.softColor}; --monster-ring: ${emotion.color};"
+      style="left: ${toPercent(x, BOARD_W)}; top: ${toPercent(y, BOARD_H)}; --monster-soft: ${emotion.softColor}; --monster-ring: ${emotion.color}; --emo-color: ${emotion.color};"
       aria-label="Escuchar emoción ${emotion.name}"
     >
-      <span class="path-monster__art" data-monster-art="${emotion.id}">
-        ${getMonsterSvg(emotion.id)}
+      <span class="path-monster__art">
+        ${renderMonsterVisual(emotion.id, emotion.monsterName)}
       </span>
     </button>
   `;
@@ -226,9 +232,10 @@ function renderMonsterAnchor({ emotionId, x, y }) {
 function runMapAnimations(screen) {
   const gsapLib = typeof window !== 'undefined' ? window.gsap : null;
   const reducedMotion =
-    typeof window !== 'undefined' &&
-    window.matchMedia &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    !appConfig.isSoftAnimationsEnabled() ||
+    (typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   if (!gsapLib || reducedMotion) return () => {};
 
@@ -313,10 +320,46 @@ function runMapAnimations(screen) {
   };
 }
 
+function scrollToActiveNode(screen) {
+  const viewport = screen.querySelector('.map-board-viewport');
+  if (!viewport) return () => {};
+  const targetNode =
+    screen.querySelector('.path-node.is-next') ||
+    screen.querySelector('[data-activity-id="12"]') ||
+    screen.querySelector('[data-activity-id="1"]');
+  if (!targetNode) return () => {};
+
+  let raf1 = null;
+  let raf2 = null;
+
+  raf1 = requestAnimationFrame(() => {
+    raf2 = requestAnimationFrame(() => {
+      const viewportRect = viewport.getBoundingClientRect();
+      const nodeRect = targetNode.getBoundingClientRect();
+      const currentOffset = nodeRect.top - viewportRect.top + viewport.scrollTop;
+      const desiredTop = currentOffset - viewport.clientHeight / 2 + nodeRect.height / 2;
+      const maxScroll = Math.max(0, viewport.scrollHeight - viewport.clientHeight);
+      const clampedTop = Math.max(0, Math.min(maxScroll, desiredTop));
+
+      const preStart = Math.max(0, Math.min(maxScroll, clampedTop - 96));
+      viewport.scrollTop = preStart;
+
+      if (typeof viewport.scrollTo === 'function') {
+        viewport.scrollTo({ top: clampedTop, behavior: 'smooth' });
+      } else {
+        viewport.scrollTop = clampedTop;
+      }
+    });
+  });
+
+  return () => {
+    if (raf1 !== null) cancelAnimationFrame(raf1);
+    if (raf2 !== null) cancelAnimationFrame(raf2);
+  };
+}
+
 export function renderWorldMapScreen({ container, navigate }) {
   const state = sessionState.getState();
-  const avatarId = state.avatar || 'nino';
-  const avatarLabel = avatarId === 'nina' ? 'Exploradora' : 'Explorador';
   const completedCount = sessionState.getCompletedCount();
   const allCompleted = completedCount === 12;
   const nextActivityId = getNextActivityId();
@@ -325,11 +368,11 @@ export function renderWorldMapScreen({ container, navigate }) {
   screen.className = 'screen map-screen';
   screen.innerHTML = `
     <header class="map-header-card">
-      <button type="button" class="map-avatar-btn" data-action="change-avatar" aria-label="Cambiar personaje">
-        <span class="map-avatar-mini" data-avatar-slot>${getAvatarSvg(avatarId)}</span>
-        <span class="map-avatar-text">
-          <strong>${avatarLabel}</strong>
-          <small>Cambiar</small>
+      <button type="button" class="map-brand-btn" data-action="go-home" aria-label="Volver a la portada">
+        <span class="map-brand-badge" aria-hidden="true">${uiIcon('home', '', 18)}</span>
+        <span class="map-brand-text">
+          <strong>EMOPI</strong>
+          <small>Inicio</small>
         </span>
       </button>
 
@@ -363,20 +406,9 @@ export function renderWorldMapScreen({ container, navigate }) {
     </section>
   `;
 
-  hydrateImageSlot(
-    screen.querySelector('[data-avatar-slot]'),
-    ASSETS_CONFIG.images.avatars[avatarId],
-    avatarLabel
-  );
-
-  EMOTIONS.forEach((zone) => {
-    const slot = screen.querySelector(`[data-monster-art="${zone.id}"]`);
-    hydrateImageSlot(slot, zone.imagePath, zone.monsterName);
-  });
-
-  bindSafeTap(screen.querySelector('[data-action="change-avatar"]'), () => {
+  bindSafeTap(screen.querySelector('[data-action="go-home"]'), () => {
     audioManager.playSfx('tap');
-    navigate('avatar');
+    navigate('welcome');
   });
 
   const soundBtn = screen.querySelector('[data-action="toggle-sound"]');
@@ -394,13 +426,18 @@ export function renderWorldMapScreen({ container, navigate }) {
 
   bindSafeTap(screen.querySelector('[data-action="session-menu"]'), () => {
     audioManager.playSfx('tap');
-    openSessionModal({ screen, navigate, completedCount });
+    openSessionModal({ screen, navigate, completedCount, soundBtn });
   });
 
   screen.querySelectorAll('[data-zone-monster]').forEach((btn) => {
     bindSafeTap(btn, () => {
       const zone = EMOTIONS.find((item) => item.id === btn.dataset.zoneMonster);
-      if (zone) audioManager.playEmotion(zone);
+      if (!zone) return;
+      btn.classList.remove('is-tapped');
+      void btn.offsetWidth;
+      btn.classList.add('is-tapped');
+      window.setTimeout(() => btn.classList.remove('is-tapped'), 500);
+      audioManager.playEmotion(zone);
     });
   });
 
@@ -413,15 +450,17 @@ export function renderWorldMapScreen({ container, navigate }) {
   });
 
   container.appendChild(screen);
+  const cancelAutoScroll = scrollToActiveNode(screen);
   const cleanupAnimations = runMapAnimations(screen);
 
   return () => {
+    cancelAutoScroll();
     cleanupAnimations();
     audioManager.stopAll();
   };
 }
 
-function openSessionModal({ screen, navigate, completedCount }) {
+function openSessionModal({ screen, navigate, completedCount, soundBtn }) {
   const existing = screen.querySelector('[data-session-modal]');
   if (existing) existing.remove();
 
@@ -432,7 +471,7 @@ function openSessionModal({ screen, navigate, completedCount }) {
   backdrop.dataset.sessionModal = 'true';
   backdrop.setAttribute('role', 'dialog');
   backdrop.setAttribute('aria-modal', 'true');
-  backdrop.setAttribute('aria-label', 'Opciones de sesión');
+  backdrop.setAttribute('aria-label', 'Ajustes y opciones de sesión');
 
   const close = () => {
     backdrop.remove();
@@ -443,12 +482,12 @@ function openSessionModal({ screen, navigate, completedCount }) {
       const isFull = confirmResetMode === 'session';
       backdrop.innerHTML = `
         <div class="session-modal-card">
-          <h2>${isFull ? '¿Iniciar nueva sesión?' : '¿Reiniciar las estrellas?'}</h2>
+          <h2>${isFull ? '¿Seguro que quieres iniciar una nueva sesión?' : '¿Seguro que quieres borrar el progreso?'}</h2>
           <p>
             ${
               isFull
-                ? 'Se borrará el progreso actual y volverás a la portada para elegir personaje.'
-                : 'Las actividades volverán a 0/12 para practicar todo otra vez.'
+                ? 'Se borrará el progreso actual (0/12) y volverás a la portada.'
+                : 'Las estrellas de las 12 actividades volverán a 0/12 para practicar otra vez.'
             }
           </p>
           <div class="session-modal-actions">
@@ -464,6 +503,7 @@ function openSessionModal({ screen, navigate, completedCount }) {
       `;
 
       bindSafeTap(backdrop.querySelector('[data-modal-action="confirm-reset"]'), () => {
+        audioManager.stopAll();
         audioManager.playSfx('tap');
         close();
         if (isFull) {
@@ -483,53 +523,154 @@ function openSessionModal({ screen, navigate, completedCount }) {
       return;
     }
 
-    const isDemo = appConfig.isDemoMode();
+    const { soundEnabled } = sessionState.getState();
+    const { autoReadEnabled, softAnimationsEnabled, voiceSpeed } = appConfig.getSettings();
+
     backdrop.innerHTML = `
       <div class="session-modal-card">
-        <h2>Opciones de sesión</h2>
-        <p>Progreso actual: ${completedCount} de 12 actividades completadas. Puedes entrar libremente a cualquier actividad.</p>
-        <div class="session-modal-actions">
-          <button type="button" class="btn btn-secondary btn-block" data-modal-action="switch-avatar">
-            ${uiIcon('user')}
-            <span>Cambiar personaje</span>
-          </button>
-          <button type="button" class="btn btn-secondary btn-block demo-toggle-btn ${isDemo ? 'is-active' : ''}" data-modal-action="toggle-demo">
-            ${uiIcon('sliders')}
-            <span>Modo demo / placeholders: ${isDemo ? 'ON' : 'OFF'}</span>
-          </button>
+        <div class="session-modal-head">
+          <h2>Ajustes y sesión</h2>
+          <p>Progreso: ${completedCount} de 12 actividades completadas</p>
+        </div>
+
+        <div class="settings-list">
           <button
             type="button"
-            class="btn btn-danger-soft btn-block"
-            data-modal-action="ask-reset-progress"
-            ${completedCount === 0 ? 'disabled' : ''}
+            class="setting-row"
+            data-modal-action="toggle-sound"
+            role="switch"
+            aria-checked="${soundEnabled}"
           >
-            ${uiIcon('repeat')}
-            <span>Reiniciar estrellas (0/12)</span>
+            <span class="setting-row__icon" aria-hidden="true">${uiIcon(soundEnabled ? 'volumeOn' : 'volumeOff', '', 18)}</span>
+            <span class="setting-row__copy">
+              <strong>Sonido general</strong>
+              <small>Audio, efectos y videos</small>
+            </span>
+            <span class="setting-switch ${soundEnabled ? 'is-on' : ''}">${soundEnabled ? 'ON' : 'OFF'}</span>
           </button>
-          <button type="button" class="btn btn-danger-soft btn-block" data-modal-action="ask-reset-session">
-            ${uiIcon('home')}
-            <span>Nueva sesión desde portada</span>
+
+          <button
+            type="button"
+            class="setting-row"
+            data-modal-action="toggle-autoread"
+            role="switch"
+            aria-checked="${autoReadEnabled}"
+          >
+            <span class="setting-row__icon" aria-hidden="true">${uiIcon('book', '', 18)}</span>
+            <span class="setting-row__copy">
+              <strong>Lectura automática</strong>
+              <small>Narración y preguntas al entrar</small>
+            </span>
+            <span class="setting-switch ${autoReadEnabled ? 'is-on' : ''}">${autoReadEnabled ? 'ON' : 'OFF'}</span>
           </button>
-          <button type="button" class="btn btn-primary btn-block" data-modal-action="close">
+
+          <button
+            type="button"
+            class="setting-row"
+            data-modal-action="toggle-animations"
+            role="switch"
+            aria-checked="${softAnimationsEnabled}"
+          >
+            <span class="setting-row__icon" aria-hidden="true">${uiIcon('star', '', 18)}</span>
+            <span class="setting-row__copy">
+              <strong>Animaciones suaves</strong>
+              <small>Movimiento continuo de monstruos</small>
+            </span>
+            <span class="setting-switch ${softAnimationsEnabled ? 'is-on' : ''}">${softAnimationsEnabled ? 'ON' : 'OFF'}</span>
+          </button>
+
+          <div class="setting-row setting-row--static">
+            <span class="setting-row__icon" aria-hidden="true">${uiIcon('sliders', '', 18)}</span>
+            <span class="setting-row__copy">
+              <strong>Velocidad de voz</strong>
+              <small>Ritmo de narración</small>
+            </span>
+            <div class="setting-segmented" role="group" aria-label="Velocidad de voz">
+              <button
+                type="button"
+                class="setting-seg-btn ${voiceSpeed === 'normal' ? 'is-active' : ''}"
+                data-voice-speed="normal"
+                aria-pressed="${voiceSpeed === 'normal'}"
+              >Normal</button>
+              <button
+                type="button"
+                class="setting-seg-btn ${voiceSpeed === 'slow' ? 'is-active' : ''}"
+                data-voice-speed="slow"
+                aria-pressed="${voiceSpeed === 'slow'}"
+              >Pausada</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="session-modal-actions">
+          <button type="button" class="btn btn-secondary btn-compact btn-block" data-modal-action="replay-welcome-story">
+            ${uiIcon('play', '', 17)}
+            <span>Reproducir cuento de bienvenida</span>
+          </button>
+
+          <div class="session-modal-danger-row">
+            <button
+              type="button"
+              class="btn btn-danger-soft btn-compact"
+              data-modal-action="ask-reset-progress"
+              ${completedCount === 0 ? 'disabled' : ''}
+            >
+              ${uiIcon('repeat', '', 16)}
+              <span>Reiniciar (0/12)</span>
+            </button>
+            <button type="button" class="btn btn-danger-soft btn-compact" data-modal-action="ask-reset-session">
+              ${uiIcon('home', '', 16)}
+              <span>Nueva sesión</span>
+            </button>
+          </div>
+
+          <button type="button" class="btn btn-primary btn-compact btn-block" data-modal-action="close">
             Cerrar
           </button>
         </div>
       </div>
     `;
 
-    bindSafeTap(backdrop.querySelector('[data-modal-action="switch-avatar"]'), () => {
+    bindSafeTap(backdrop.querySelector('[data-modal-action="toggle-sound"]'), () => {
+      const enabled = sessionState.toggleSound();
+      audioManager.setMuted(!enabled);
+      if (soundBtn) {
+        soundBtn.innerHTML = uiIcon(enabled ? 'volumeOn' : 'volumeOff', '', 18);
+      }
+      if (enabled) audioManager.playSfx('tap');
+      renderModal();
+    }, { cooldownMs: 140 });
+
+    bindSafeTap(backdrop.querySelector('[data-modal-action="toggle-autoread"]'), () => {
+      const enabled = appConfig.toggleAutoRead();
+      if (!enabled) {
+        audioManager.stopVoice();
+      }
       audioManager.playSfx('tap');
-      close();
-      navigate('avatar');
+      renderModal();
+    }, { cooldownMs: 140 });
+
+    bindSafeTap(backdrop.querySelector('[data-modal-action="toggle-animations"]'), () => {
+      appConfig.toggleSoftAnimations();
+      audioManager.playSfx('tap');
+      renderModal();
+    }, { cooldownMs: 140 });
+
+    backdrop.querySelectorAll('[data-voice-speed]').forEach((btn) => {
+      bindSafeTap(btn, () => {
+        const nextSpeed = btn.dataset.voiceSpeed;
+        if (!nextSpeed) return;
+        appConfig.setVoiceSpeed(nextSpeed);
+        audioManager.playSfx('tap');
+        renderModal();
+      }, { cooldownMs: 140 });
     });
 
-    bindSafeTap(backdrop.querySelector('[data-modal-action="toggle-demo"]'), () => {
+    bindSafeTap(backdrop.querySelector('[data-modal-action="replay-welcome-story"]'), () => {
+      audioManager.stopAll();
       audioManager.playSfx('tap');
-      appConfig.toggleDemoMode();
-      clearMediaCache();
-      audioManager.resetAssetCache();
       close();
-      navigate('map');
+      navigate('intro');
     });
 
     bindSafeTap(backdrop.querySelector('[data-modal-action="ask-reset-progress"]'), () => {

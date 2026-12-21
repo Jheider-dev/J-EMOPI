@@ -1,14 +1,13 @@
 import { EMOTIONS } from '../data/emotions.js';
-import { ASSETS_CONFIG } from '../data/assetsConfig.js';
 import { audioManager } from '../services/audioManager.js';
-import { hydrateImageSlot } from '../services/mediaLoader.js';
 import { sessionState } from '../state/sessionState.js';
-import { getMonsterSvg } from '../components/monsterIllustrations.js';
+import { renderMonsterVisual } from '../components/monsterIllustrations.js';
 import { uiIcon } from '../components/uiIcons.js';
 import { bindSafeTap } from '../utils/touchGuard.js';
 
 export function renderWelcomeScreen({ container, navigate }) {
-  const { soundEnabled, avatar } = sessionState.getState();
+  const { soundEnabled } = sessionState.getState();
+  const activeTimers = new Set();
 
   const screen = document.createElement('div');
   screen.className = 'screen welcome-screen';
@@ -21,7 +20,7 @@ export function renderWelcomeScreen({ container, navigate }) {
     <header class="top-bar" style="position: relative; z-index: 2;">
       <span class="top-bar-pill">Inicial · 5 años</span>
       <button type="button" class="btn-icon" data-action="toggle-sound" aria-label="Activar o silenciar sonido">
-        ${uiIcon(soundEnabled ? 'volumeOn' : 'volumeOff')}
+        ${uiIcon(soundEnabled ? 'volumeOn' : 'volumeOff', '', 18)}
       </button>
     </header>
 
@@ -42,12 +41,12 @@ export function renderWelcomeScreen({ container, navigate }) {
             type="button"
             class="welcome-monster-tile"
             data-monster-id="${emotion.id}"
-            style="--tile-bg: ${emotion.softColor};"
+            style="--tile-bg: ${emotion.softColor}; --emo-color: ${emotion.color};"
             aria-label="Saludar a ${emotion.name}"
           >
-            <div data-monster-slot="${emotion.id}" style="width:clamp(38px,7vh,60px);height:clamp(38px,7vh,60px);display:flex;align-items:center;justify-content:center;">
-              ${getMonsterSvg(emotion.id)}
-            </div>
+            <span class="welcome-monster-art">
+              ${renderMonsterVisual(emotion.id, emotion.name)}
+            </span>
             <span>${emotion.name}</span>
           </button>
         `
@@ -59,29 +58,22 @@ export function renderWelcomeScreen({ container, navigate }) {
         ${uiIcon('play')}
         <span>¡Comenzar!</span>
       </button>
-      ${
-        avatar
-          ? `<button type="button" class="btn btn-secondary btn-block" data-action="resume-map">
-              ${uiIcon('map')}
-              <span>Ir directo al mapa</span>
-            </button>`
-          : ''
-      }
     </footer>
   `;
-
-  EMOTIONS.forEach((emotion) => {
-    hydrateImageSlot(
-      screen.querySelector(`[data-monster-slot="${emotion.id}"]`),
-      emotion.imagePath,
-      emotion.name
-    );
-  });
 
   screen.querySelectorAll('[data-monster-id]').forEach((btn) => {
     bindSafeTap(btn, () => {
       const emotion = EMOTIONS.find((item) => item.id === btn.dataset.monsterId);
-      if (emotion) audioManager.playEmotion(emotion);
+      if (!emotion) return;
+      btn.classList.remove('is-tapped');
+      void btn.offsetWidth;
+      btn.classList.add('is-tapped');
+      const tid = window.setTimeout(() => {
+        activeTimers.delete(tid);
+        btn.classList.remove('is-tapped');
+      }, 520);
+      activeTimers.add(tid);
+      audioManager.playEmotion(emotion);
     }, { cooldownMs: 180 });
   });
 
@@ -89,30 +81,19 @@ export function renderWelcomeScreen({ container, navigate }) {
   bindSafeTap(soundBtn, () => {
     const enabled = sessionState.toggleSound();
     audioManager.setMuted(!enabled);
-    soundBtn.innerHTML = uiIcon(enabled ? 'volumeOn' : 'volumeOff');
+    soundBtn.innerHTML = uiIcon(enabled ? 'volumeOn' : 'volumeOff', '', 18);
     if (enabled) audioManager.playSfx('tap');
   }, { cooldownMs: 160 });
 
   bindSafeTap(screen.querySelector('[data-action="start"]'), () => {
     audioManager.playSfx('success');
-    audioManager.playVoice({
-      src: ASSETS_CONFIG.audio.voices.welcomeStart,
-      label: '¡Bienvenido a EMOPI! Vamos a elegir tu personaje.',
-    });
-    navigate('avatar');
+    navigate('intro');
   });
-
-  const resumeBtn = screen.querySelector('[data-action="resume-map"]');
-  if (resumeBtn) {
-    bindSafeTap(resumeBtn, () => {
-      audioManager.playSfx('tap');
-      navigate('map');
-    });
-  }
 
   container.appendChild(screen);
 
   return () => {
-    audioManager.stopAll();
+    activeTimers.forEach((id) => clearTimeout(id));
+    activeTimers.clear();
   };
 }

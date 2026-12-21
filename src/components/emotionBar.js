@@ -1,7 +1,6 @@
 import { EMOTIONS } from '../data/emotions.js';
 import { audioManager } from '../services/audioManager.js';
-import { hydrateImageSlot } from '../services/mediaLoader.js';
-import { getMonsterSvg } from './monsterIllustrations.js';
+import { renderMonsterVisual } from './monsterIllustrations.js';
 import { uiIcon } from './uiIcons.js';
 import { bindSafeTap } from '../utils/touchGuard.js';
 
@@ -28,11 +27,9 @@ export function createEmotionBar({
     btn.style.setProperty('--emo-soft', emotion.softColor);
     btn.setAttribute('aria-label', `${emotion.name}`);
     btn.innerHTML = `
-      <span class="emotion-chip__face" data-face-slot>${getMonsterSvg(emotion.id)}</span>
+      <span class="emotion-chip__face">${renderMonsterVisual(emotion.id, emotion.name)}</span>
       <span class="emotion-chip__label">${emotion.name}</span>
     `;
-
-    hydrateImageSlot(btn.querySelector('[data-face-slot]'), emotion.imagePath, emotion.name);
 
     bindSafeTap(
       btn,
@@ -58,7 +55,7 @@ export function createEmotionBar({
 
   function clearFeedbackClasses() {
     buttons.forEach((btn) => {
-      btn.classList.remove('is-selected', 'is-correct', 'is-retry', 'is-highlighted');
+      btn.classList.remove('is-selected', 'is-correct', 'is-retry', 'is-highlighted', 'is-tapped');
       const oldBadge = btn.querySelector('.emotion-chip__badge');
       if (oldBadge) oldBadge.remove();
     });
@@ -66,14 +63,15 @@ export function createEmotionBar({
 
   function highlightChip(emotionId) {
     if (highlightTimer) clearTimeout(highlightTimer);
-    buttons.forEach((btn) => btn.classList.remove('is-highlighted'));
+    buttons.forEach((btn) => btn.classList.remove('is-highlighted', 'is-tapped'));
 
     const target = buttons.get(emotionId);
     if (!target) return;
-    target.classList.add('is-highlighted');
+    void target.offsetWidth;
+    target.classList.add('is-highlighted', 'is-tapped');
 
     highlightTimer = window.setTimeout(() => {
-      target.classList.remove('is-highlighted');
+      target.classList.remove('is-highlighted', 'is-tapped');
       highlightTimer = null;
     }, 620);
   }
@@ -94,7 +92,7 @@ export function createEmotionBar({
       target.classList.add('is-correct');
       const badge = document.createElement('span');
       badge.className = 'emotion-chip__badge';
-      badge.innerHTML = uiIcon('check');
+      badge.innerHTML = uiIcon('check', '', 11);
       target.appendChild(badge);
     },
 

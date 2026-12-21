@@ -10,8 +10,7 @@
 }
 
 .btn svg.ui-icon,
-.video-play-btn svg.ui-icon,
-.scene-media-btn svg.ui-icon {
+.video-play-btn svg.ui-icon {
   width: 20px;
   height: 20px;
   min-width: 20px;
@@ -104,12 +103,60 @@
   background: linear-gradient(180deg, #FF922B 0%, #F76707 100%);
   color: var(--ink-light);
   border: 3px solid #FFF4E6;
+  --cta-glow: rgba(255, 146, 43, 0.52);
+  --cta-ring: rgba(255, 212, 59, 0.85);
 }
 
 .btn-success {
   background: linear-gradient(180deg, #51CF66 0%, #2F9E44 100%);
   color: var(--ink-light);
   border: 3px solid #EBFBEE;
+  --cta-glow: rgba(64, 192, 87, 0.5);
+  --cta-ring: rgba(105, 219, 124, 0.85);
+}
+
+.cta-attention-ready {
+  position: relative;
+  transform-origin: center center;
+  will-change: transform, box-shadow;
+  animation: emopiCtaPulseBounce 1.75s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+
+.cta-attention-ready:active:not(:disabled) {
+  animation: none;
+  transform: translateY(3px) scale(0.98);
+  box-shadow: var(--shadow-button-active);
+}
+
+@keyframes emopiCtaPulseBounce {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+    box-shadow:
+      var(--shadow-button),
+      0 0 0 0 var(--cta-glow, rgba(255, 146, 43, 0.52));
+  }
+  42% {
+    transform: translateY(-4px) scale(1.045);
+    box-shadow:
+      0 8px 0 rgba(43, 42, 76, 0.16),
+      0 14px 24px var(--cta-glow, rgba(255, 146, 43, 0.52)),
+      0 0 0 6px rgba(255, 212, 59, 0.28);
+  }
+  68% {
+    transform: translateY(0) scale(0.995);
+    box-shadow:
+      var(--shadow-button),
+      0 0 0 11px rgba(255, 212, 59, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cta-attention-ready {
+    animation: none;
+    box-shadow:
+      0 0 0 4px var(--cta-ring, rgba(255, 212, 59, 0.85)),
+      var(--shadow-button);
+  }
 }
 
 .btn-secondary {
@@ -324,9 +371,160 @@
   flex-shrink: 0;
 }
 
-.emotion-chip__face svg {
+.emotion-chip__face svg,
+.emotion-chip__face img {
   width: 100%;
   height: 100%;
+  object-fit: contain;
+}
+
+/* Sprites animados de los 6 monstruos de EMOPI */
+.monster-sprite {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  transform-origin: center bottom;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.monster-sprite--alegria {
+  animation: emoAlegriaBounce 2.2s ease-in-out infinite;
+}
+
+.monster-sprite--tristeza {
+  animation: emoTristezaSway 3.4s ease-in-out infinite;
+}
+
+.monster-sprite--sorpresa {
+  animation: emoSorpresaPop 2.8s var(--ease-bounce) infinite;
+}
+
+.monster-sprite--miedo {
+  animation: emoMiedoTremble 3.2s ease-in-out infinite;
+}
+
+.monster-sprite--asco {
+  animation: emoAscoTilt 3s ease-in-out infinite;
+}
+
+.monster-sprite--ira {
+  animation: emoIraPulse 1.9s ease-in-out infinite;
+}
+
+/* Reaccion tactil al tocar cualquier monstruo o boton de emocion */
+.is-tapped {
+  box-shadow: 0 0 0 3px var(--emo-color, #FF922B), 0 6px 14px rgba(43, 42, 76, 0.16);
+}
+
+.is-tapped .monster-sprite {
+  animation: emoTapPop 0.45s var(--ease-bounce) both;
+}
+
+.is-tapped .monster-sprite--sorpresa {
+  animation: emoSorpresaTap 0.48s var(--ease-bounce) both;
+}
+
+.is-tapped .monster-sprite--ira {
+  animation: emoIraTapShake 0.42s ease-in-out both;
+}
+
+@keyframes emoAlegriaBounce {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+    filter: drop-shadow(0 0 0 rgba(255, 212, 59, 0));
+  }
+  45% {
+    transform: translateY(-4px) scale(1.04);
+    filter: drop-shadow(0 0 7px rgba(255, 212, 59, 0.65));
+  }
+  70% {
+    transform: translateY(0) scale(0.98, 1.02);
+  }
+}
+
+@keyframes emoTristezaSway {
+  0%, 100% {
+    transform: translateY(0) rotate(-2deg) scaleY(1);
+  }
+  50% {
+    transform: translateY(2.5px) rotate(2deg) scaleY(0.96);
+  }
+}
+
+@keyframes emoSorpresaPop {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+  }
+  18% {
+    transform: translateY(-4px) scale(1.07);
+  }
+  34% {
+    transform: translateY(0) scale(0.98);
+  }
+}
+
+@keyframes emoMiedoTremble {
+  0%, 72%, 100% {
+    transform: translateX(0) rotate(0deg);
+  }
+  76% { transform: translateX(-2px) rotate(-1.5deg); }
+  80% { transform: translateX(2px) rotate(1.5deg); }
+  84% { transform: translateX(-1.5px) rotate(-1deg); }
+  88% { transform: translateX(1.5px) rotate(1deg); }
+  92% { transform: translateX(0) rotate(0deg); }
+}
+
+@keyframes emoAscoTilt {
+  0%, 100% {
+    transform: translateX(0) rotate(0deg);
+  }
+  40% {
+    transform: translateX(-2.5px) rotate(-5deg);
+  }
+  65% {
+    transform: translateX(-1.5px) rotate(-3deg);
+  }
+}
+
+@keyframes emoIraPulse {
+  0%, 100% {
+    transform: scale(1);
+    filter: drop-shadow(0 0 0 rgba(255, 107, 107, 0));
+  }
+  50% {
+    transform: scale(1.055);
+    filter: drop-shadow(0 0 6px rgba(255, 107, 107, 0.52));
+  }
+}
+
+@keyframes emoTapPop {
+  0% { transform: scale(0.92); }
+  50% { transform: scale(1.14) translateY(-3px); }
+  100% { transform: scale(1); }
+}
+
+@keyframes emoSorpresaTap {
+  0% { transform: scale(0.9); }
+  45% { transform: scale(1.18) translateY(-5px); }
+  100% { transform: scale(1); }
+}
+
+@keyframes emoIraTapShake {
+  0%, 100% { transform: translateX(0) scale(1); }
+  20% { transform: translateX(-3px) rotate(-3deg) scale(1.1); }
+  45% { transform: translateX(3px) rotate(3deg) scale(1.12); }
+  70% { transform: translateX(-2px) rotate(-2deg) scale(1.06); }
+}
+
+.feedback-monster-mini {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
 .emotion-chip__label {
