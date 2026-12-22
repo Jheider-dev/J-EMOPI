@@ -18,12 +18,13 @@ export class ActivityEngine {
     specialMechanicsRegistry.set(type, handler);
   }
 
-  constructor({ activity, container, onReturnToMap, onNextActivity }) {
+  constructor({ activity, container, onReturnToMap, onNextActivity, onRevealEmotion }) {
     this.activity = activity;
     this.zone = getEmotionById(activity.zoneId);
     this.container = container;
     this.onReturnToMap = onReturnToMap;
     this.onNextActivity = onNextActivity;
+    this.onRevealEmotion = onRevealEmotion;
 
     this.phase = 'intro';
     this.stageIndex = 0;
@@ -81,15 +82,25 @@ export class ActivityEngine {
         };
       }
       if (mainSrc) {
+        if (this.activity.videoFirstIntro) {
+          return {
+            src: mainSrc,
+            isIntro: true,
+            loop: false,
+            nextMainSrc: '',
+            advanceOnEnd: true,
+          };
+        }
         const introByName = isIntroVideoSrc(mainSrc);
         return {
           src: mainSrc,
           isIntro: introByName,
           loop: !introByName,
           nextMainSrc: '',
+          advanceOnEnd: false,
         };
       }
-      return { src: '', isIntro: false, loop: false, nextMainSrc: '' };
+      return { src: '', isIntro: false, loop: false, nextMainSrc: '', advanceOnEnd: false };
     }
 
     if (this.phase === 'development' || this.phase === 'validated') {
@@ -118,11 +129,12 @@ export class ActivityEngine {
 
     try {
       if (nextPhase === 'intro') {
+        if (typeof this.onRevealEmotion === 'function') this.onRevealEmotion(false);
         this.stageIndex = 0;
         this.sceneMeta = {};
         const videoCfg = this.resolveSceneVideoConfig();
         const deferForIntroVideo = Boolean(
-          videoCfg.isIntro && videoCfg.src && !audioManager.isMuted()
+          this.activity.videoFirstIntro || (videoCfg.isIntro && videoCfg.src && !audioManager.isMuted())
         );
         this.renderIntroPhase();
         if (!deferForIntroVideo) {
@@ -133,6 +145,7 @@ export class ActivityEngine {
           }
         }
       } else if (nextPhase === 'development') {
+        if (typeof this.onRevealEmotion === 'function') this.onRevealEmotion(false);
         this.introVideoCompleted = true;
         this.sceneMeta = {
           ...this.sceneMeta,
@@ -144,6 +157,7 @@ export class ActivityEngine {
           this.playQuestionAudio({ isAutoEntry: true });
         }
       } else if (nextPhase === 'closing') {
+        if (typeof this.onRevealEmotion === 'function') this.onRevealEmotion(true);
         this.renderClosingPhase();
         if (appConfig.isAutoReadEnabled()) {
           this.playClosingAudio();
@@ -506,6 +520,10 @@ export class ActivityEngine {
           this.syncVideoSoundButton();
         },
         onVideoEnded: () => {
+          if (videoCfg.advanceOnEnd && this.phase === 'intro') {
+            this.setPhase('development');
+            return;
+          }
           if (videoCfg.isIntro && videoCfg.nextMainSrc) {
             this.finishIntroVideo();
           }
@@ -542,7 +560,11 @@ export class ActivityEngine {
             hydrateImageSlot(mediaEl, this.activity.scene.imagePath, this.activity.title);
           }
           if (this.phase === 'intro' && videoCfg.isIntro) {
-            this.playIntroAudio();
+            if (this.activity.videoFirstIntro) {
+              this.trackCtaVoice(null, { expectedPhase: 'intro' });
+            } else {
+              this.playIntroAudio();
+            }
           }
         },
       });
@@ -721,6 +743,8 @@ export class ActivityEngine {
       hasCompactSiblings: hasPictos || hasReactions,
     });
 
+    const showIntroSpeaker = !this.activity.videoFirstIntro;
+
     this.container.innerHTML = `
       <div class="activity-stage activity-stage--intro">
         ${this.renderPhaseStepper()}
@@ -731,9 +755,13 @@ export class ActivityEngine {
             <div class="prompt-copy">
               <p class="prompt-story">${this.activity.introText}</p>
             </div>
-            <button type="button" class="btn-icon" data-action="replay-intro" aria-label="Escuchar historia">
-              ${uiIcon('volumeOn', '', 18)}
-            </button>
+            ${
+              showIntroSpeaker
+                ? `<button type="button" class="btn-icon" data-action="replay-intro" aria-label="Escuchar historia">
+                    ${uiIcon('volumeOn', '', 18)}
+                  </button>`
+                : ''
+            }
           </div>
           ${pictos}
           ${reactions}
@@ -821,13 +849,16 @@ export class ActivityEngine {
       );
     }
 
-    bindSafeTap(this.container.querySelector('[data-action="replay-intro"]'), () => {
-      audioManager.playSfx('tap');
-      if (this.activity.introEffect === 'storm-shake') {
-        this.triggerSceneEffect('is-storm-shaking', 950);
-      }
-      this.playIntroAudio();
-    });
+    const replayIntroBtn = this.container.querySelector('[data-action="replay-intro"]');
+    if (replayIntroBtn) {
+      bindSafeTap(replayIntroBtn, () => {
+        audioManager.playSfx('tap');
+        if (this.activity.introEffect === 'storm-shake') {
+          this.triggerSceneEffect('is-storm-shaking', 950);
+        }
+        this.playIntroAudio();
+      });
+    }
 
     bindSafeTap(this.container.querySelector('[data-action="go-development"]'), () => {
       audioManager.playSfx('tap');
@@ -978,6 +1009,7 @@ export class ActivityEngine {
       this.stageIndex < this.activity.stages.length - 1;
 
     this.phase = 'validated';
+    if (typeof this.onRevealEmotion === 'function') this.onRevealEmotion(true);
     if (!hasMoreStages) {
       sessionState.markActivityCompleted(this.activity.id);
     }
@@ -1253,6 +1285,10 @@ export class ActivityEngine {
   }
 
   playIntroAudio() {
+    if (this.activity.videoFirstIntro) {
+      this.trackCtaVoice(null, { expectedPhase: 'intro' });
+      return;
+    }
     this.trackCtaVoice(
       audioManager.playVoice({
         src: this.activity.audio.intro,

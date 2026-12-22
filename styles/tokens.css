@@ -1,66 +1,96 @@
 :root {
-  /* Paleta base cálida e infantil */
-  --bg-cream: #FFF9EC;
-  --bg-sky: #EBF7FF;
-  --surface-card: #FFFFFF;
-  --surface-soft: #F7F4EC;
-  --ink-primary: #2B2A4C;
-  --ink-secondary: #5B5B7E;
+  /* Superficies neutras limpias (estilo Duolingo) */
+  --surface-white: #FFFFFF;
+  --surface-muted: #F7F7F7;
+  --surface-tint: #EEF2F6;
+
+  /* Alias compatibles con componentes existentes */
+  --bg-cream: var(--surface-muted);
+  --bg-sky: var(--surface-tint);
+  --surface-card: var(--surface-white);
+  --surface-soft: var(--surface-muted);
+
+  /* Tintas de alto contraste */
+  --ink-primary: #2B2D42;
+  --ink-secondary: #5C6672;
+  --ink-muted: #778391;
   --ink-light: #FFFFFF;
 
-  /* 6 Zonas Emocionales (Paul Ekman) */
-  --emo-alegria: #FFD43B;
-  --emo-alegria-dark: #D99B00;
-  --emo-alegria-soft: #FFF6CC;
+  /* Bordes limpios de 2px (sin dobles marcos) */
+  --border-width: 2px;
+  --border-color: #E5E5E5;
+  --border-strong: #D0D7DE;
 
-  --emo-tristeza: #4DABF7;
-  --emo-tristeza-dark: #1971C2;
-  --emo-tristeza-soft: #E7F5FF;
+  /* Acciones tactiles 3D */
+  --btn-primary: #FF9600;
+  --btn-primary-shade: #CC7800;
+  --btn-success: #58CC02;
+  --btn-success-shade: #46A302;
+  --btn-info: #1CB0F6;
+  --btn-info-shade: #1899D6;
+  --btn-secondary-shade: #E5E5E5;
+  --btn-danger-bg: #FFF1F0;
+  --btn-danger-border: #FFC9C9;
+  --btn-danger-shade: #F3B3B3;
+  --btn-danger-ink: #D92D20;
 
-  --emo-sorpresa: #FF922B;
-  --emo-sorpresa-dark: #D9480F;
-  --emo-sorpresa-soft: #FFF0DB;
+  /* 6 Paletas Emocionales (Paul Ekman) */
+  --emo-alegria: #FFC800;
+  --emo-alegria-dark: #D4A000;
+  --emo-alegria-soft: #FFF9DB;
 
-  --emo-miedo: #9775FA;
-  --emo-miedo-dark: #5F3DC4;
-  --emo-miedo-soft: #F3F0FF;
+  --emo-tristeza: #1CB0F6;
+  --emo-tristeza-dark: #1489C4;
+  --emo-tristeza-soft: #E8F7FF;
 
-  --emo-asco: #51CF66;
-  --emo-asco-dark: #2B8A3E;
-  --emo-asco-soft: #EBFBEE;
+  --emo-sorpresa: #FF9600;
+  --emo-sorpresa-dark: #CC7800;
+  --emo-sorpresa-soft: #FFF3E0;
 
-  --emo-ira: #FF6B6B;
-  --emo-ira-dark: #C92A2A;
-  --emo-ira-soft: #FFE3E3;
+  --emo-miedo: #9B6BFF;
+  --emo-miedo-dark: #7542D9;
+  --emo-miedo-soft: #F3EEFF;
 
-  /* Estados de retroalimentación */
-  --state-success: #2F9E44;
-  --state-success-bg: #EBFBEE;
-  --state-retry: #E67700;
-  --state-retry-bg: #FFF4E6;
+  --emo-asco: #58CC02;
+  --emo-asco-dark: #46A302;
+  --emo-asco-soft: #EEFBDF;
 
-  /* Tipografía */
-  --font-display: 'Fredoka', 'Nunito', system-ui, -apple-system, sans-serif;
-  --font-body: 'Nunito', system-ui, -apple-system, sans-serif;
+  --emo-ira: #FF4B4B;
+  --emo-ira-dark: #CC3333;
+  --emo-ira-soft: #FFECEC;
 
-  /* Radios y sombras suaves táctiles */
+  /* Estados de retroalimentacion */
+  --state-success: #58CC02;
+  --state-success-shade: #46A302;
+  --state-success-bg: #EEFBDF;
+  --state-retry: #FF9600;
+  --state-retry-bg: #FFF4E0;
+
+  /* Tipografia redondeada con fallback seguro offline para APK */
+  --font-display: 'Fredoka', 'Nunito', 'Trebuchet MS', 'Segoe UI Rounded', 'Arial Rounded MT Bold', system-ui, -apple-system, sans-serif;
+  --font-body: 'Nunito', 'Trebuchet MS', 'Segoe UI', system-ui, -apple-system, sans-serif;
+
+  /* Radios consistentes */
   --radius-sm: 12px;
-  --radius-md: 18px;
-  --radius-lg: 26px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
   --radius-pill: 999px;
 
-  --shadow-card: 0 8px 20px rgba(43, 42, 76, 0.09);
-  --shadow-button: 0 5px 0 rgba(43, 42, 76, 0.16);
-  --shadow-button-active: 0 2px 0 rgba(43, 42, 76, 0.18);
-  --shadow-float: 0 10px 26px rgba(43, 42, 76, 0.18);
+  /* Sombras 3D desplazadas y elevacion limpia */
+  --shadow-3d-sm: 0 3px 0 var(--border-color);
+  --shadow-3d: 0 4px 0 var(--border-color);
+  --shadow-card: 0 2px 0 var(--border-color);
+  --shadow-button: 0 4px 0 var(--btn-shade, var(--border-color));
+  --shadow-button-active: 0 0 0 var(--btn-shade, var(--border-color));
+  --shadow-float: 0 12px 28px rgba(43, 45, 66, 0.14);
 
   /* Medidas responsive para app shell */
   --tap-min: 48px;
-  --max-app-width: 520px;
-  --space-xs: clamp(6px, 1vh, 8px);
-  --space-sm: clamp(8px, 1.3vh, 12px);
-  --space-md: clamp(10px, 1.8vh, 16px);
-  --space-lg: clamp(14px, 2.4vh, 22px);
+  --max-app-width: 500px;
+  --space-xs: clamp(6px, 0.9vh, 8px);
+  --space-sm: clamp(8px, 1.2vh, 12px);
+  --space-md: clamp(10px, 1.6vh, 16px);
+  --space-lg: clamp(14px, 2.2vh, 20px);
 
   /* Transiciones */
   --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);

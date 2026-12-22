@@ -44,8 +44,8 @@ EXCLUDED_ENTRIES = [
         "scope": "Actividad 3 · Historia completa de La lechera",
     },
     {
-        "reason": "El texto visual 'Veamos el momento 1/2/3.' no se locuta automaticamente ni por boton; solo se lee la pregunta.",
-        "scope": "Actividad 7 · Frases 'Veamos el momento 1/2/3.' e intro redundante",
+        "reason": "Situaciones 2 (Cerdito) y 3 (Zorrito) eliminadas de Actividad 7; se conserva solo el Gatito con animacion previa sin locucion duplicada.",
+        "scope": "Actividad 7 · Cerdito, Zorrito y 'Veamos el momento 1/2/3.'",
     },
     {
         "reason": "Ya cubierto por el video Cuento de bienvenida.mp4 en la pantalla de los 6 monstruos.",
@@ -90,7 +90,7 @@ VOICE_INVENTORY = [
     # 4. Actividad 1 (Alegria · 3.a persona)
     ("act-01-intro.mp3", "¡Hoy es la fiesta de cumpleaños de Mateo! Hay globos de colores, un pastel con velitas encendidas y todos sus amigos le cantan felices."),
     ("act-01-positive.mp3", "¡Muy bien! El niño siente Alegría porque está celebrando su cumpleaños con mucho cariño."),
-    ("act-01-retry.mp3", "Mira su carita sonriente, los globos y su pastel de cumpleaños. ¿Qué emoción amarilla sentimos cuando estamos muy felices? ¡Inténtalo otra vez!"),
+    ("act-01-retry.mp3", "Mira su carita sonriente, los globos y su pastel de cumpleaños. ¿Qué emoción sentimos cuando estamos muy felices? ¡Inténtalo otra vez!"),
     ("act-01-closing.mp3", "¡Excelente! Reconociste la Alegría en la fiesta de cumpleaños. Cuando sentimos Alegría, sonreímos y disfrutamos compartir momentos lindos."),
 
     # 5. Actividad 2 (Alegria · 1.a persona)
@@ -103,20 +103,20 @@ VOICE_INVENTORY = [
     ("act-03-intro.mp3", "Escuchemos el cuento."),
     ("act-03-question.mp3", "¿Cómo se siente la niña?"),
     ("act-03-positive.mp3", "¡Así es! La niña siente Tristeza porque se rompió su cántaro y perdió su leche."),
-    ("act-03-retry.mp3", "Mira sus lagrimitas y su carita decaída después del ¡Crash! ¡Splash!. ¿Cuál es la emoción azul? ¡Inténtalo de nuevo!"),
+    ("act-03-retry.mp3", "Mira sus lagrimitas y su carita decaída después del ¡Crash! ¡Splash!. ¿Qué emoción siente la niña? ¡Inténtalo de nuevo!"),
     ("act-03-closing.mp3", "¡Muy bien! Está bien sentirse triste cuando algo importante no sale como esperábamos. Sentir Tristeza es normal: podemos llorar un poquito y luego buscar consuelo."),
 
     # 7. Actividad 4 (Tristeza · 1.a persona)
     ("act-04-intro.mp3", "Estabas corriendo muy rápido en el parque, tropezaste con una piedrita y… ¡Pum! Te caíste y te lastimaste la rodilla. Escuchas un suave snif, snif."),
     ("act-04-positive.mp3", "¡Correcto! Cuando nos caemos y nos duele la rodilla es normal sentir Tristeza y querer un abrazo."),
-    ("act-04-retry.mp3", "Piensa en cuando te raspas la rodilla y te salen lagrimitas suaves. ¿Qué emoción azul sientes? ¡Vuelve a intentarlo!"),
+    ("act-04-retry.mp3", "Piensa en cuando te raspas la rodilla y te salen lagrimitas suaves. ¿Qué emoción sientes en ese momento? ¡Vuelve a intentarlo!"),
     ("act-04-closing.mp3", "¡Excelente! Completaste la Zona Azul. Cuando te lastimes o estés triste, siempre puedes pedir ayuda. Pedir un abrazo a mamá, papá o tu profesora te ayudará a sentirte seguro y mejor."),
 
     # 8. Actividad 5 (Sorpresa · 3.a persona)
     ("act-05-intro.mp3", "Rima ¡Qué sorpresa! En el circo el mago mueve su varita y del sombrero negro… ¡salta un conejo blanco! El niño abre grande los ojos y dice ¡Oh!"),
     ("act-05-gestos-listo.mp3", "¡Muy bien! Ojos grandes, cejas arriba y boca en O. Ahora elige la emoción abajo."),
     ("act-05-positive.mp3", "¡Súper! El niño siente Sorpresa porque no esperaba ver salir al conejo blanco del sombrero."),
-    ("act-05-retry.mp3", "Mira sus ojos bien abiertos, cejas levantadas y boca en forma de O. ¿Qué emoción naranja es? ¡Inténtalo otra vez!"),
+    ("act-05-retry.mp3", "Mira sus ojos bien abiertos, cejas levantadas y boca en forma de O. ¿Qué emoción siente el niño? ¡Inténtalo otra vez!"),
     ("act-05-closing.mp3", "¡Fantástico! Armaste la expresión de Sorpresa y ayudaste a descubrir cómo se sintió el niño en el circo. La Sorpresa aparece cuando ocurre algo mágico o inesperado."),
 
     # 9. Actividad 6 (Sorpresa · 1.a persona)
@@ -124,32 +124,26 @@ VOICE_INVENTORY = [
     ("act-06-perrito-sorpresa.mp3", "¡Guau, guau! Abriste la caja y salió un perrito sorpresa. Ahora elige la emoción abajo."),
     ("act-06-question.mp3", "¿Cómo te sentiste al encontrar al perrito?"),
     ("act-06-positive.mp3", "¡Genial! Sentiste Sorpresa al abrir la caja y descubrir a un perrito tan tierno."),
-    ("act-06-retry.mp3", "Piensa en ese instante inesperado cuando abres la caja y salta un perrito. ¿Qué emoción naranja es? ¡Prueba otra vez!"),
+    ("act-06-retry.mp3", "Piensa en ese instante inesperado cuando abres la caja y salta un perrito. ¿Qué emoción sentiste? ¡Prueba otra vez!"),
     ("act-06-closing.mp3", "¡Increíble! Completaste la Zona Naranja descubriendo al perrito sorpresa. Las sorpresas llegan de repente y nos hacen abrir grande los ojos y sonreír."),
 
-    # 10. Actividad 7 (Miedo · 3.a persona · 3 momentos, sin 'Veamos el momento X.')
-    ("act-07-m1-question.mp3", "¿Cómo se siente el gatito?"),
-    ("act-07-m1-positive.mp3", "¡Muy bien! El gatito sintió Miedo al ver ojos en el tronco oscuro… ¡pero solo era un pollito!"),
-    ("act-07-m1-retry.mp3", "Mira los ojos grandes del gatito frente al tronco oscuro. ¿Qué emoción morada siente?"),
-    ("act-07-m2-question.mp3", "¿Cómo se siente el cerdito?"),
-    ("act-07-m2-positive.mp3", "¡Excelente! El cerdito sintió Miedo en el ático oscuro… ¡y al iluminar solo era un ratoncito!"),
-    ("act-07-m2-retry.mp3", "El ático está oscuro y el cerdito se sobresalta. ¿Cuál es la emoción morada? ¡Inténtalo otra vez!"),
-    ("act-07-m3-question.mp3", "¿Cómo se siente el zorrito?"),
-    ("act-07-m3-positive.mp3", "¡Bravo! El zorrito sintió Miedo en el cuarto oscuro… ¡y al mirar de cerca era un cachorrito!"),
-    ("act-07-m3-retry.mp3", "El cuarto está oscuro y el zorrito duda al entrar. ¿Qué emoción morada siente?"),
-    ("act-07-closing.mp3", "¡Valiente! Descubriste el Miedo en los tres momentos de En la oscuridad: el pollito, el ratón y el cachorrito. Sentir Miedo en la oscuridad es natural: encender la luz nos muestra que estamos seguros."),
+    # 10. Actividad 7 (Miedo · 3.a persona · Situacion unica: Gatito)
+    ("act-07-question.mp3", "¿Cómo se siente el gatito?"),
+    ("act-07-positive.mp3", "¡Muy bien! El gatito sintió Miedo al ver ojos en el tronco oscuro… ¡pero solo era un pollito!"),
+    ("act-07-retry.mp3", "Mira los ojos grandes del gatito frente al tronco oscuro. ¿Qué emoción siente en ese momento? ¡Inténtalo otra vez!"),
+    ("act-07-closing.mp3", "¡Valiente! Descubriste el Miedo del gatito en la oscuridad: los ojitos que brillaban solo eran de un tierno pollito. Sentir Miedo en la oscuridad es natural: encender la luz nos muestra que estamos seguros."),
 
     # 11. Actividad 8 (Miedo · 1.a persona)
     ("act-08-intro.mp3", "Estás en tu habitación oscura mirando la ventana: afuera suenan truenos, lluvia y viento fuerte. ¡La ventana se sacude un poquito y te tapas con tu cobija!"),
     ("act-08-positive.mp3", "¡Exacto! Es muy común sentir Miedo con la oscuridad, el viento y los truenos. Encender la lamparita nos calma."),
-    ("act-08-retry.mp3", "Piensa en ese sustito cuando escuchas truenos fuertes en lo oscuro. ¿Qué emoción morada es? ¡Inténtalo de nuevo!"),
+    ("act-08-retry.mp3", "Piensa en ese sustito cuando escuchas truenos fuertes en lo oscuro. ¿Qué emoción sentiste? ¡Inténtalo de nuevo!"),
     ("act-08-closing.mp3", "¡Excelente! Completaste la Zona Morada junto a Sombrita. Cuando sientas Miedo de noche, puedes encender una luz suave y llamar a mamá o papá."),
 
     # 12. Actividad 9 (Asco · 3.a persona)
     ("act-09-intro.mp3", "Cuento La aventura de Alan en el Reino del Asco: al caminar por la calle y el parque, Alan ve basura acumulada con malos olores y mosquitos. ¡Se tapa la nariz, arruga el rostro y retrocede!"),
     ("act-09-question.mp3", "¿Cómo se siente el niño al ver y oler la basura?"),
     ("act-09-positive.mp3", "¡Correcto! Alan siente Asco al ver y oler la basura con mosquitos, y por eso se aleja para cuidarse."),
-    ("act-09-retry.mp3", "Mira cómo se tapa la nariz, arruga la cara y se aleja de la basura y los mosquitos. ¿Qué emoción verde es? ¡Prueba otra vez!"),
+    ("act-09-retry.mp3", "Mira cómo se tapa la nariz, arruga la cara y se aleja de la basura y los mosquitos. ¿Qué emoción siente el niño? ¡Prueba otra vez!"),
     ("act-09-closing.mp3", "¡Muy bien! El Asco es como un escudo protector que nos avisa cuando algo está sucio o huele mal. Alejarnos de la basura y lavarnos las manos nos mantiene sanos y fuertes."),
 
     # 13. Actividad 10 (Asco · 1.a persona + 5 reacciones)
@@ -170,16 +164,16 @@ VOICE_INVENTORY = [
     ("act-11-pista-pecho.mp3", "Sentir ira es normal y hace latir rápido el pecho, pero respirar ayuda a enfriarlo."),
     ("act-11-pista-manos.mp3", "Golpear o romper cosas no ayuda; podemos hablar con calma con mamá o papá."),
     ("act-11-positive.mp3", "¡Exacto! El niño siente Ira porque quería seguir jugando en el parque. Sentir ira es normal, pero golpear o romper no ayuda."),
-    ("act-11-retry.mp3", "Mira la nube oscura de tormenta, su ceño fruncido y sus manos tensas. ¿Qué emoción roja es? ¡Inténtalo de nuevo!"),
+    ("act-11-retry.mp3", "Mira la nube oscura de tormenta, su ceño fruncido y sus manos tensas. ¿Qué emoción siente el niño? ¡Inténtalo de nuevo!"),
     ("act-11-closing.mp3", "¡Muy bien! Sentir Ira es normal cuando algo nos molesta, pero golpear o romper cosas nunca ayuda. Podemos decir con palabras lo que sentimos y respirar profundo para calmar la tormenta."),
 
     # 15. Actividad 12 (Ira · 1.a persona + 3 pistas + 3 pasos de respiracion)
-    ("act-12-intro.mp3", "Estabas armando una torre enorme con tus bloques favoritos y… ¡paf! Se derrumbó toda. Sientes calor rojo en la cara, crece una nube de tormenta arriba y dices: ¡Oh no, mi torre se cayó!"),
-    ("act-12-pista-mejillas.mp3", "Las mejillas se ponen rojas y calientes cuando se cae nuestra torre favorita."),
+    ("act-12-intro.mp3", "Estabas armando una torre enorme con tus bloques favoritos y… ¡paf! Se derrumbó toda. Sientes calor en la cara, crece una nube de tormenta arriba y dices: ¡Oh no, mi torre se cayó!"),
+    ("act-12-pista-mejillas.mp3", "Las mejillas se ponen muy calientes cuando se cae nuestra torre favorita."),
     ("act-12-pista-ceno.mp3", "El ceño se frunce cuando sentimos frustración y enojo."),
     ("act-12-pista-punos.mp3", "Los puños se aprietan fuerte; soltar las manos y respirar calma la tormenta."),
     ("act-12-positive.mp3", "¡Bravo! Sentiste Ira y frustración al caerse tus bloques favoritos. Ahora vamos a calmar la tormenta respirando profundo."),
-    ("act-12-retry.mp3", "Fíjate en el calor rojo de las mejillas, el ceño fruncido, los puños apretados y la nube de tormenta. ¿Qué emoción roja es?"),
+    ("act-12-retry.mp3", "Fíjate en el calor de las mejillas, el ceño fruncido, los puños apretados y la nube de tormenta. ¿Qué emoción sentiste?"),
     ("act-12-closing.mp3", "¡Lo lograste! Calmar la tormenta con respiración profunda te ayuda a volver a armar tu torre con tranquilidad. Inhala lento como oliendo una flor y exhala suave como soplando una nube."),
     ("act-12-respira-1.mp3", "Inhala despacito... exhala suave."),
     ("act-12-respira-2.mp3", "¡Qué bien! La nube se hace pequeña."),

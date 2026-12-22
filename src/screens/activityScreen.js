@@ -29,7 +29,7 @@ export function renderActivityScreen({ container, activityId, navigate }) {
         ${uiIcon('arrowLeft', '', 18)}
         <span>Mapa</span>
       </button>
-      <span class="top-bar-pill">${zone ? `${zone.name} · Act. ${activity.id}` : `Act. ${activity.id}`}</span>
+      <span class="top-bar-pill" data-activity-header-pill>Actividad ${activity.id}</span>
       <button type="button" class="btn-icon" data-action="replay-header-audio" aria-label="Repetir lectura en voz alta">
         ${uiIcon('volumeOn', '', 18)}
       </button>
@@ -44,11 +44,21 @@ export function renderActivityScreen({ container, activityId, navigate }) {
 
   container.appendChild(screen);
 
+  const headerPill = screen.querySelector('[data-activity-header-pill]');
+  const setEmotionRevealed = (revealed) => {
+    const show = Boolean(revealed);
+    screen.classList.toggle('is-emotion-revealed', show);
+    if (headerPill) {
+      headerPill.textContent = show && zone ? `${zone.name} · Act. ${activity.id}` : `Actividad ${activity.id}`;
+    }
+  };
+
   const engineRoot = screen.querySelector('[data-engine-root]');
   let preserveVoiceOnExit = false;
   const engine = new ActivityEngine({
     activity,
     container: engineRoot,
+    onRevealEmotion: setEmotionRevealed,
     onReturnToMap: (opts = {}) => {
       preserveVoiceOnExit = Boolean(opts.preserveVoice);
       navigate('map', null, opts);

@@ -60,7 +60,7 @@ const ANGER_BLOCKS_CLUES = [
     icon: 'cheeks',
     label: 'Mejillas',
     audioSrc: ASSETS_CONFIG.audio.voices.act12Clues.cheeks,
-    clueText: 'Las mejillas se ponen rojas y calientes cuando se cae nuestra torre favorita.',
+    clueText: 'Las mejillas se ponen muy calientes cuando se cae nuestra torre favorita.',
   },
   {
     id: 'brow',

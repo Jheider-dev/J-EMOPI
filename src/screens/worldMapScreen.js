@@ -4,6 +4,7 @@ import { ACTIVITIES } from '../data/activities.js';
 import { audioManager } from '../services/audioManager.js';
 import { sessionState } from '../state/sessionState.js';
 import { renderMonsterVisual } from '../components/monsterIllustrations.js';
+import { renderSnowLayerMarkup } from '../components/snowLayer.js';
 import { uiIcon } from '../components/uiIcons.js';
 import { bindSafeTap } from '../utils/touchGuard.js';
 
@@ -57,12 +58,12 @@ const MONSTER_ANCHORS = [
 ];
 
 const NODE_PALETTE = {
-  alegria: { fill: '#FFD43B', bevel: '#D99B00', ink: '#2B2A4C', glow: 'rgba(255, 212, 59, 0.52)' },
-  tristeza: { fill: '#4DABF7', bevel: '#1971C2', ink: '#FFFFFF', glow: 'rgba(77, 171, 247, 0.5)' },
-  sorpresa: { fill: '#FF922B', bevel: '#D9480F', ink: '#FFFFFF', glow: 'rgba(255, 146, 43, 0.5)' },
-  miedo: { fill: '#9775FA', bevel: '#5F3DC4', ink: '#FFFFFF', glow: 'rgba(151, 117, 250, 0.5)' },
-  asco: { fill: '#40C057', bevel: '#2B8A3E', ink: '#FFFFFF', glow: 'rgba(64, 192, 87, 0.5)' },
-  ira: { fill: '#FF6B6B', bevel: '#C92A2A', ink: '#FFFFFF', glow: 'rgba(255, 107, 107, 0.5)' },
+  alegria: { fill: '#FFC800', bevel: '#D4A000', ink: '#2B2D42', glow: 'rgba(255, 200, 0, 0.45)' },
+  tristeza: { fill: '#1CB0F6', bevel: '#1489C4', ink: '#FFFFFF', glow: 'rgba(28, 176, 246, 0.45)' },
+  sorpresa: { fill: '#FF9600', bevel: '#CC7800', ink: '#FFFFFF', glow: 'rgba(255, 150, 0, 0.45)' },
+  miedo: { fill: '#9B6BFF', bevel: '#7542D9', ink: '#FFFFFF', glow: 'rgba(155, 107, 255, 0.45)' },
+  asco: { fill: '#58CC02', bevel: '#46A302', ink: '#FFFFFF', glow: 'rgba(88, 204, 2, 0.45)' },
+  ira: { fill: '#FF4B4B', bevel: '#CC3333', ink: '#FFFFFF', glow: 'rgba(255, 75, 75, 0.45)' },
 };
 
 function getNextActivityId() {
@@ -119,22 +120,11 @@ function buildBoardBackdropSvg() {
       <circle cx="298" cy="1032" r="4.5" fill="#4DABF7" opacity="0.45"/>
       <circle cx="68" cy="1214" r="5" fill="#FFD43B" opacity="0.5"/>
 
-      <!-- Sombra del camino -->
+      <!-- Sombra sutil del camino -->
       <path
         d="${PATH_D}"
         fill="none"
-        stroke="rgba(43, 42, 76, 0.10)"
-        stroke-width="38"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        transform="translate(0 6)"
-      />
-
-      <!-- Borde blanco del sendero -->
-      <path
-        d="${PATH_D}"
-        fill="none"
-        stroke="#FFFFFF"
+        stroke="#EEF2F6"
         stroke-width="34"
         stroke-linecap="round"
         stroke-linejoin="round"
@@ -146,7 +136,7 @@ function buildBoardBackdropSvg() {
         d="${PATH_D}"
         fill="none"
         stroke="url(#emopiRoadGrad)"
-        stroke-width="25"
+        stroke-width="22"
         stroke-linecap="round"
         stroke-linejoin="round"
       />
@@ -157,10 +147,10 @@ function buildBoardBackdropSvg() {
         d="${PATH_D}"
         fill="none"
         stroke="url(#emopiDashGrad)"
-        stroke-width="4"
+        stroke-width="3.5"
         stroke-linecap="round"
         stroke-dasharray="8 12"
-        opacity="0.68"
+        opacity="0.58"
       />
     </svg>
   `;
@@ -365,8 +355,9 @@ export function renderWorldMapScreen({ container, navigate }) {
   const nextActivityId = getNextActivityId();
 
   const screen = document.createElement('div');
-  screen.className = 'screen map-screen';
+  screen.className = 'screen map-screen has-snow-bg';
   screen.innerHTML = `
+    ${renderSnowLayerMarkup({ enabled: true, variant: 'light', count: 16 })}
     <header class="map-header-card">
       <button type="button" class="map-brand-btn" data-action="go-home" aria-label="Volver a la portada">
         <span class="map-brand-badge" aria-hidden="true">${uiIcon('home', '', 18)}</span>
@@ -481,6 +472,7 @@ function openSessionModal({ screen, navigate, completedCount, soundBtn }) {
     if (confirmResetMode) {
       const isFull = confirmResetMode === 'session';
       backdrop.innerHTML = `
+        ${renderSnowLayerMarkup({ enabled: true, variant: 'modal', count: 12 })}
         <div class="session-modal-card">
           <h2>${isFull ? '¿Seguro que quieres iniciar una nueva sesión?' : '¿Seguro que quieres borrar el progreso?'}</h2>
           <p>
@@ -527,6 +519,7 @@ function openSessionModal({ screen, navigate, completedCount, soundBtn }) {
     const { autoReadEnabled, softAnimationsEnabled, voiceSpeed } = appConfig.getSettings();
 
     backdrop.innerHTML = `
+      ${renderSnowLayerMarkup({ enabled: true, variant: 'modal', count: 12 })}
       <div class="session-modal-card">
         <div class="session-modal-head">
           <h2>Ajustes y sesión</h2>
@@ -546,7 +539,9 @@ function openSessionModal({ screen, navigate, completedCount, soundBtn }) {
               <strong>Sonido general</strong>
               <small>Audio, efectos y videos</small>
             </span>
-            <span class="setting-switch ${soundEnabled ? 'is-on' : ''}">${soundEnabled ? 'ON' : 'OFF'}</span>
+            <span class="setting-switch ${soundEnabled ? 'is-on' : ''}" aria-hidden="true">
+              <span class="sr-only">${soundEnabled ? 'Activado' : 'Desactivado'}</span>
+            </span>
           </button>
 
           <button
@@ -561,7 +556,9 @@ function openSessionModal({ screen, navigate, completedCount, soundBtn }) {
               <strong>Lectura automática</strong>
               <small>Narración y preguntas al entrar</small>
             </span>
-            <span class="setting-switch ${autoReadEnabled ? 'is-on' : ''}">${autoReadEnabled ? 'ON' : 'OFF'}</span>
+            <span class="setting-switch ${autoReadEnabled ? 'is-on' : ''}" aria-hidden="true">
+              <span class="sr-only">${autoReadEnabled ? 'Activado' : 'Desactivado'}</span>
+            </span>
           </button>
 
           <button
@@ -576,7 +573,9 @@ function openSessionModal({ screen, navigate, completedCount, soundBtn }) {
               <strong>Animaciones suaves</strong>
               <small>Movimiento continuo de monstruos</small>
             </span>
-            <span class="setting-switch ${softAnimationsEnabled ? 'is-on' : ''}">${softAnimationsEnabled ? 'ON' : 'OFF'}</span>
+            <span class="setting-switch ${softAnimationsEnabled ? 'is-on' : ''}" aria-hidden="true">
+              <span class="sr-only">${softAnimationsEnabled ? 'Activado' : 'Desactivado'}</span>
+            </span>
           </button>
 
           <div class="setting-row setting-row--static">

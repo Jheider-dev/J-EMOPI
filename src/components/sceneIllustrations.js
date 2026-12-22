@@ -442,103 +442,9 @@ function renderPuppyBoxesFirstScene({ validated = false, sceneMeta = {}, showHot
   `;
 }
 
-function renderDarknessStageScene({ stageIndex = 0, validated = false, sceneMeta = {} }) {
+function renderDarknessKittenScene({ validated = false }) {
   const lightOn = validated;
-  const songPlaying = Boolean(sceneMeta.mediaPlayed);
 
-  if (stageIndex === 1) {
-    // Momento 2: Cerdito en el atico oscuro -> raton
-    return `
-      <svg viewBox="0 0 360 210" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Cerdito en un atico oscuro descubriendo un ratoncito">
-        <rect width="360" height="210" rx="18" fill="${lightOn ? '#3D315E' : '#1A1630'}"/>
-        <polygon points="0,0 180,36 360,0" fill="#120F24" opacity="0.65"/>
-        <rect x="0" y="160" width="360" height="50" fill="${lightOn ? '#4A3B6E' : '#141126'}"/>
-        ${lightOn ? `<circle cx="246" cy="136" r="68" fill="#FFE066" opacity="0.24"/>` : ''}
-
-        <!-- Cerdito asustado -->
-        <g transform="translate(114 124)">
-          <ellipse cx="0" cy="24" rx="30" ry="22" fill="#FFCCD5" stroke="#E5989B" stroke-width="2.4"/>
-          <polygon points="-24,-18 -30,-40 -8,-28" fill="#FFB3C1" stroke="#E5989B" stroke-width="2.2" stroke-linejoin="round"/>
-          <polygon points="24,-18 30,-40 8,-28" fill="#FFB3C1" stroke="#E5989B" stroke-width="2.2" stroke-linejoin="round"/>
-          <circle cx="0" cy="-8" r="25" fill="#FFCCD5" stroke="#E5989B" stroke-width="2.4"/>
-          <circle cx="-9" cy="-12" r="6" fill="#FFFFFF" stroke="#2B2A4C" stroke-width="2"/>
-          <circle cx="9" cy="-12" r="6" fill="#FFFFFF" stroke="#2B2A4C" stroke-width="2"/>
-          <circle cx="-9" cy="-12" r="2.8" fill="#2B2A4C"/>
-          <circle cx="9" cy="-12" r="2.8" fill="#2B2A4C"/>
-          <ellipse cx="0" cy="1" rx="10" ry="7" fill="#FF8FA3" stroke="#C9184A" stroke-width="1.8"/>
-          <circle cx="-3.5" cy="1" r="1.8" fill="#590D22"/>
-          <circle cx="3.5" cy="1" r="1.8" fill="#590D22"/>
-        </g>
-
-        <!-- Caja vieja del atico + ojos misteriosos o ratoncito revelado -->
-        <rect x="218" y="118" width="76" height="50" rx="8" fill="#5C4D7D" stroke="#3B2F63" stroke-width="2.5"/>
-        ${
-          lightOn
-            ? `
-              <g transform="translate(256 106)">
-                <circle cx="-11" cy="-12" r="8" fill="#CED4DA" stroke="#868E96" stroke-width="2"/>
-                <circle cx="11" cy="-12" r="8" fill="#CED4DA" stroke="#868E96" stroke-width="2"/>
-                <circle cx="-11" cy="-12" r="4" fill="#FFC9C9"/>
-                <circle cx="11" cy="-12" r="4" fill="#FFC9C9"/>
-                <ellipse cx="0" cy="2" rx="14" ry="11" fill="#DEE2E6" stroke="#868E96" stroke-width="2"/>
-                <circle cx="-4" cy="0" r="2" fill="#2B2A4C"/>
-                <circle cx="4" cy="0" r="2" fill="#2B2A4C"/>
-                <circle cx="0" cy="5" r="2.5" fill="#FF8787"/>
-              </g>
-              ${svgLampGlow(304, 54)}
-            `
-            : `
-              <circle cx="246" cy="108" r="5" fill="#FFE066"/>
-              <circle cx="266" cy="108" r="5" fill="#FFE066"/>
-              <circle cx="246" cy="108" r="2" fill="#2B2A4C"/>
-              <circle cx="266" cy="108" r="2" fill="#2B2A4C"/>
-            `
-        }
-      </svg>
-    `;
-  }
-
-  if (stageIndex === 2) {
-    // Momento 3: Zorrito en cuarto oscuro -> cachorrito
-    return `
-      <svg viewBox="0 0 360 210" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Zorrito en un cuarto oscuro descubriendo un cachorrito">
-        <rect width="360" height="210" rx="18" fill="${lightOn ? '#3D315E' : '#18152E'}"/>
-        <rect x="26" y="24" width="68" height="58" rx="8" fill="#132240" stroke="#7950F2" stroke-width="3"/>
-        <path d="M46 42 A10 10 0 1 0 58 54 A7 7 0 1 1 46 42 Z" fill="#FFE066"/>
-        <rect x="0" y="160" width="360" height="50" fill="${lightOn ? '#4B3E72' : '#120F24'}"/>
-        ${lightOn ? `<circle cx="250" cy="136" r="70" fill="#FFE066" opacity="0.24"/>` : ''}
-
-        <!-- Zorrito -->
-        <g transform="translate(116 124)">
-          <ellipse cx="0" cy="24" rx="30" ry="22" fill="#FF922B" stroke="#D9480F" stroke-width="2.4"/>
-          <polygon points="-24,-16 -30,-44 -6,-26" fill="#FF922B" stroke="#D9480F" stroke-width="2.2" stroke-linejoin="round"/>
-          <polygon points="24,-16 30,-44 6,-26" fill="#FF922B" stroke="#D9480F" stroke-width="2.2" stroke-linejoin="round"/>
-          <polygon points="0,18 -26,-10 0,-28 26,-10" fill="#FF922B" stroke="#D9480F" stroke-width="2.2" stroke-linejoin="round"/>
-          <polygon points="0,18 -14,2 14,2" fill="#FFFFFF"/>
-          <circle cx="-9" cy="-8" r="6" fill="#FFFFFF" stroke="#2B2A4C" stroke-width="2"/>
-          <circle cx="9" cy="-8" r="6" fill="#FFFFFF" stroke="#2B2A4C" stroke-width="2"/>
-          <circle cx="-9" cy="-8" r="2.8" fill="#2B2A4C"/>
-          <circle cx="9" cy="-8" r="2.8" fill="#2B2A4C"/>
-          <circle cx="0" cy="10" r="3" fill="#2B2A4C"/>
-        </g>
-
-        <!-- Manta en el cuarto oscuro + ojos o cachorrito revelado -->
-        <path d="M204 166 Q252 104 308 166 Z" fill="#5F3DC4" stroke="#9775FA" stroke-width="2.5"/>
-        ${
-          lightOn
-            ? `${svgPuppy({ x: 256, y: 120, scale: 1.05 })}${svgLampGlow(310, 56)}`
-            : `
-              <circle cx="246" cy="138" r="5" fill="#FFE066"/>
-              <circle cx="266" cy="138" r="5" fill="#FFE066"/>
-              <circle cx="246" cy="138" r="2" fill="#2B2A4C"/>
-              <circle cx="266" cy="138" r="2" fill="#2B2A4C"/>
-            `
-        }
-      </svg>
-    `;
-  }
-
-  // Momento 1 (por defecto): Gatito mirando tronco con ojos -> pollito
   return `
     <svg viewBox="0 0 360 210" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Gatito en la oscuridad mirando un tronco con ojos que resultan ser un pollito">
       <rect width="360" height="210" rx="18" fill="${lightOn ? '#3B2F63' : '#1B1933'}"/>
@@ -594,8 +500,6 @@ function renderDarknessStageScene({ stageIndex = 0, validated = false, sceneMeta
             <circle cx="266" cy="136" r="2" fill="#2B2A4C"/>
           `
       }
-
-      ${songPlaying ? svgMusicNote(182, 60, '#D0BFFF') : ''}
     </svg>
   `;
 }
@@ -835,7 +739,7 @@ function renderBlocksFallFirstScene({ validated = false, sceneMeta = {}, showHot
         showHotspots && !validated
           ? `
             ${renderHotspotRing({ id: 'brow', cx: 118, cy: 88, r: 16, active: Boolean(found.brow), label: 'Tocar el ceño fruncido' })}
-            ${renderHotspotRing({ id: 'cheeks', cx: 136, cy: 108, r: 15, active: Boolean(found.cheeks), label: 'Tocar las mejillas rojas' })}
+            ${renderHotspotRing({ id: 'cheeks', cx: 136, cy: 108, r: 15, active: Boolean(found.cheeks), label: 'Tocar las mejillas calientes' })}
             ${renderHotspotRing({ id: 'fists', cx: 152, cy: 146, r: 16, active: Boolean(found.fists), label: 'Tocar los puños apretados' })}
           `
           : ''
@@ -873,12 +777,8 @@ export function renderActivitySceneSvg({ activity, phase, zoneColor, sceneMeta =
       return renderCircusMagicScene({ validated, sceneMeta });
     case 'puppy_boxes_first':
       return renderPuppyBoxesFirstScene({ validated, sceneMeta, showHotspots });
-    case 'darkness_three_moments':
-      return renderDarknessStageScene({
-        stageIndex: Number(sceneMeta.stageIndex || 0),
-        validated: Boolean(sceneMeta.stageValidated) || validated,
-        sceneMeta,
-      });
+    case 'darkness_kitten':
+      return renderDarknessKittenScene({ validated });
     case 'storm_room_first':
       return renderStormRoomFirstScene({ validated });
     case 'trash_disgust_third':

@@ -2,6 +2,7 @@ import { EMOTIONS } from '../data/emotions.js';
 import { audioManager } from '../services/audioManager.js';
 import { sessionState } from '../state/sessionState.js';
 import { renderMonsterVisual } from '../components/monsterIllustrations.js';
+import { renderSnowLayerMarkup } from '../components/snowLayer.js';
 import { uiIcon } from '../components/uiIcons.js';
 import { bindSafeTap } from '../utils/touchGuard.js';
 
@@ -10,14 +11,10 @@ export function renderWelcomeScreen({ container, navigate }) {
   const activeTimers = new Set();
 
   const screen = document.createElement('div');
-  screen.className = 'screen welcome-screen';
+  screen.className = 'screen welcome-screen has-snow-bg';
   screen.innerHTML = `
-    <div class="welcome-decor" aria-hidden="true">
-      <div class="welcome-cloud welcome-cloud--1"></div>
-      <div class="welcome-cloud welcome-cloud--2"></div>
-    </div>
-
-    <header class="top-bar" style="position: relative; z-index: 2;">
+    ${renderSnowLayerMarkup({ enabled: true, variant: 'light', count: 16 })}
+    <header class="top-bar">
       <span class="top-bar-pill">Inicial · 5 años</span>
       <button type="button" class="btn-icon" data-action="toggle-sound" aria-label="Activar o silenciar sonido">
         ${uiIcon(soundEnabled ? 'volumeOn' : 'volumeOff', '', 18)}

@@ -56,23 +56,6 @@ export const ASSETS_CONFIG = {
     voices: {
       act05GesturesDone: './assets/audio/voices/act-05-gestos-listo.mp3',
       act06PuppyFound: './assets/audio/voices/act-06-perrito-sorpresa.mp3',
-      act07Stages: {
-        1: {
-          question: './assets/audio/voices/act-07-m1-question.mp3',
-          positive: './assets/audio/voices/act-07-m1-positive.mp3',
-          retry: './assets/audio/voices/act-07-m1-retry.mp3',
-        },
-        2: {
-          question: './assets/audio/voices/act-07-m2-question.mp3',
-          positive: './assets/audio/voices/act-07-m2-positive.mp3',
-          retry: './assets/audio/voices/act-07-m2-retry.mp3',
-        },
-        3: {
-          question: './assets/audio/voices/act-07-m3-question.mp3',
-          positive: './assets/audio/voices/act-07-m3-positive.mp3',
-          retry: './assets/audio/voices/act-07-m3-retry.mp3',
-        },
-      },
       act10Reactions: {
         noMeGusta: './assets/audio/voices/act-10-reaccion-no-me-gusta.mp3',
         agg: './assets/audio/voices/act-10-reaccion-agg.mp3',
@@ -98,11 +81,6 @@ export const ASSETS_CONFIG = {
     intros: {
       5: './assets/video/Act5_sorpresa_introduccion.mp4',
       11: './assets/video/Act11_ira_introduccion.mp4',
-    },
-    act07Stages: {
-      1: './assets/video/Act7_miedo_m1.mp4',
-      2: './assets/video/Act7_miedo_m2.mp4',
-      3: './assets/video/Act7_miedo_m3.mp4',
     },
     scenes: {
       1: './assets/video/Act1_alegria.mp4',
@@ -137,9 +115,9 @@ export function buildActivityVoicePaths(activityId) {
   if (id === 7) {
     return {
       intro: '',
-      question: ASSETS_CONFIG.audio.voices.act07Stages[1].question,
-      positive: ASSETS_CONFIG.audio.voices.act07Stages[1].positive,
-      retry: ASSETS_CONFIG.audio.voices.act07Stages[1].retry,
+      question: `./assets/audio/voices/act-${num}-question.mp3`,
+      positive: `./assets/audio/voices/act-${num}-positive.mp3`,
+      retry: `./assets/audio/voices/act-${num}-retry.mp3`,
       closing: `./assets/audio/voices/act-${num}-closing.mp3`,
     };
   }

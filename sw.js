@@ -1,4 +1,4 @@
-const CACHE_NAME = 'emopi-core-v22';
+const CACHE_NAME = 'emopi-core-v25';
 
 const CORE_ASSETS = [
   './',
@@ -21,6 +21,7 @@ const CORE_ASSETS = [
   './src/components/emotionBar.js',
   './src/components/monsterIllustrations.js',
   './src/components/sceneIllustrations.js',
+  './src/components/snowLayer.js',
   './src/components/uiIcons.js',
   './src/engine/activityEngine.js',
   './src/engine/specialMechanics.js',
